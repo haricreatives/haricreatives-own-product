@@ -1,0 +1,46 @@
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build outputs
+.turbo
+dist
+build
+.next
+out
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Caches
+.cache
+.eslintcache
+.parcel-cache
+
+# Env files (keep .env.example)
+.env
+.env.*
+!.env.example
+**/.env
+!**/.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Deploy
+.vercel
+
+# Editor / IDE
+.idea
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini

@@ -1,0 +1,24 @@
+{
+  "name": "haricreatives",
+  "private": true,
+  "version": "0.1.0",
+  "description": "HariCreatives monorepo. Each demo site is its own Next.js app and Node API microservice.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "db:generate": "npm run db:generate -w @haricreatives/db",
+    "db:push": "npm run db:push -w @haricreatives/db",
+    "db:create": "node scripts/create-database.mjs"
+  },
+  "devDependencies": {
+    "turbo": "^2.6.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "npm@11.13.0"
+}
