@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { ExperienceGrid } from "@/components/experiences/experience-grid";
 import { Reveal } from "@/components/motion/reveal";
+import { RevealHeading } from "@/components/motion/reveal-heading";
 import { ScrollFill } from "@/components/motion/scroll-fill";
 
 export function ExperiencesSection() {
   return (
-    <section className="section" id="experiences" aria-labelledby="experiences-heading">
+    <section className="section section--full" id="experiences" aria-labelledby="experiences-heading">
       <div className="wrap">
         <Reveal>
           <div className="section-head split">
             <div>
               <p className="eyebrow">Explore by industry</p>
-              <h2 id="experiences-heading">10 Website Experiences</h2>
+              <RevealHeading as="h2" id="experiences-heading" text="10 Website Experiences" />
             </div>
             <p>
               Explore fully designed website concepts that demonstrate how I can bring different business ideas to

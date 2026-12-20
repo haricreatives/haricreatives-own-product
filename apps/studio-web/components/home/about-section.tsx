@@ -1,20 +1,19 @@
 import Link from "next/link";
+import { FounderCard } from "@/components/home/founder-card";
 import { Reveal } from "@/components/motion/reveal";
+import { RevealHeading } from "@/components/motion/reveal-heading";
 
 export function AboutSection() {
   return (
-    <section className="section" id="about" aria-labelledby="about-heading">
+    <section className="section section--full" id="about" aria-labelledby="about-heading">
       <div className="wrap about-grid">
         <Reveal>
-          <div className="portrait-frame" aria-hidden="true">
-            <div className="portrait-mark">H</div>
-            <p className="portrait-caption">Founder-led studio</p>
-          </div>
+          <FounderCard />
         </Reveal>
         <Reveal>
           <div className="about-panel">
             <p className="eyebrow">About Hari</p>
-            <h2 id="about-heading">Hello, I'm Hari.</h2>
+            <RevealHeading as="h2" id="about-heading" text="Hello, I'm Hari." />
             <h3>Developer by profession. Creator by passion.</h3>
             <p>
               I'm a full-stack developer focused on creating meaningful digital experiences. My work brings together

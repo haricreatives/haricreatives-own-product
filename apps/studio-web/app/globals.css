@@ -1284,6 +1284,338 @@ textarea {
   70%, 100% { box-shadow: 0 0 0 9px rgba(198, 166, 107, 0); }
 }
 
+/* Process — scrubbed timeline that draws its gold connector as you scroll. */
+.process-timeline {
+  position: relative;
+}
+
+.process-timeline .process-grid::before {
+  display: none;
+}
+
+.process-line,
+.process-line-fill {
+  position: absolute;
+  z-index: 2;
+  left: 0.5rem;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  width: 2px;
+  border-radius: 2px;
+}
+
+.process-line {
+  background: var(--line);
+}
+
+.process-line-fill {
+  background: linear-gradient(var(--gold-light), var(--gold));
+  transform: scaleY(0);
+  transform-origin: top center;
+  box-shadow: 0 0 16px -2px rgba(198, 166, 107, 0.5);
+}
+
+.process-card {
+  position: relative;
+  padding-left: 2.1rem;
+}
+
+.process-node {
+  position: absolute;
+  z-index: 3;
+  top: 1.5rem;
+  left: 0.05rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  border: 1px solid var(--gold-line);
+  background: var(--bg);
+  transition: background 320ms var(--ease), box-shadow 320ms var(--ease), transform 320ms var(--ease);
+}
+
+.process-card.is-active .process-node {
+  background: var(--gold);
+  box-shadow: 0 0 16px -1px rgba(198, 166, 107, 0.7);
+}
+
+.process-card.is-active small {
+  color: var(--gold-light);
+}
+
+@media (min-width: 1024px) {
+  .process-timeline .process-grid {
+    padding-top: 2.5rem;
+  }
+
+  .process-line,
+  .process-line-fill {
+    left: 4%;
+    right: 4%;
+    top: 0.95rem;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .process-line-fill {
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--gold-light), var(--gold));
+  }
+
+  .process-card {
+    padding-left: 1.4rem;
+  }
+
+  .process-node {
+    top: -2rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .process-card.is-active .process-node {
+    transform: translateX(-50%) scale(1.15);
+  }
+}
+
+/* Editorial signature — square eyebrow marker. */
+.eyebrow::before {
+  content: "■";
+  margin-right: 0.55rem;
+  font-size: 0.72em;
+  color: var(--gold);
+  vertical-align: 1px;
+}
+
+/* Marquee — all-caps tracked ticker with masked edges. */
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+  background: var(--charcoal);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  padding: 0.95rem 0;
+  animation: marquee 28s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-item {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(243, 240, 232, 0.62);
+  white-space: nowrap;
+}
+
+.marquee-sep {
+  margin: 0 1.3rem;
+  font-size: 0.55rem;
+  font-style: normal;
+  color: var(--gold);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Hero showreel — drifting strip of work thumbnails. */
+.showreel {
+  overflow: hidden;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--charcoal);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.showreel-track {
+  display: flex;
+  gap: 0.9rem;
+  width: max-content;
+  animation: marquee 55s linear infinite;
+}
+
+.showreel:hover .showreel-track {
+  animation-play-state: paused;
+}
+
+.showreel-item {
+  position: relative;
+  flex: 0 0 auto;
+  width: 11rem;
+  height: 6.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.showreel-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.82;
+}
+
+.showreel-item small {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.5rem;
+  z-index: 1;
+  color: var(--ivory);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+}
+
+/* Full-height sections so each section's animation plays as you arrive. */
+.section--full {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Founder card (About) — monogram with a self-drawing ring + meta. */
+.founder-card {
+  position: relative;
+  height: 100%;
+  min-height: 24rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.4rem;
+  padding: clamp(1.6rem, 3vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1c1d1a, #121310);
+}
+
+.founder-glow {
+  position: absolute;
+  inset: -20% 40% 45% -20%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(198, 166, 107, 0.18), transparent 70%);
+  filter: blur(30px);
+}
+
+.founder-top {
+  position: relative;
+  display: grid;
+  gap: 1.6rem;
+  justify-items: start;
+}
+
+.founder-ring {
+  position: relative;
+  width: 7rem;
+  height: 7rem;
+  display: grid;
+  place-items: center;
+}
+
+.founder-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.founder-ring-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.founder-ring-draw {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.founder-mono {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2.9rem;
+  color: var(--gold);
+}
+
+.founder-word {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  font-size: 0.95rem;
+}
+
+.founder-word span {
+  color: var(--gold);
+}
+
+.founder-meta {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.founder-meta li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.founder-meta li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.founder-meta span {
+  color: var(--stone);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.founder-meta strong {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.founder-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--gold-light);
+}
+
+.founder-status i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: live-pulse 2s var(--ease) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1298,6 +1630,14 @@ textarea {
 
   .scroll-fill * {
     opacity: 1 !important;
+  }
+
+  .process-line-fill {
+    transform: none !important;
+  }
+
+  .process-card .process-node {
+    background: var(--gold);
   }
 
   *,

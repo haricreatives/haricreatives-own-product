@@ -1,17 +1,18 @@
 import { Compass, Layers3, LifeBuoy, MonitorSmartphone } from "lucide-react";
 import { capabilities } from "@/data/site";
 import { Reveal } from "@/components/motion/reveal";
+import { RevealHeading } from "@/components/motion/reveal-heading";
 
 const icons = [Compass, MonitorSmartphone, Layers3, LifeBuoy];
 
 export function CapabilitiesSection() {
   return (
-    <section className="section" id="services" aria-labelledby="capabilities-heading">
+    <section className="section section--full" id="services" aria-labelledby="capabilities-heading">
       <div className="wrap">
         <Reveal>
           <div className="section-head">
             <p className="eyebrow">Capabilities</p>
-            <h2 id="capabilities-heading">What I bring to a project</h2>
+            <RevealHeading as="h2" id="capabilities-heading" text="What I bring to a project" />
             <p>Each engagement is shaped around the business outcome, not a list of tools.</p>
           </div>
         </Reveal>
