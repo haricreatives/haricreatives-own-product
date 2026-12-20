@@ -1,18 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #111210;
-  --charcoal: #171816;
+  color-scheme: dark;
+
+  /* Brand colour channels (R G B). The whole palette flips by overriding these,
+     because every surface derives its colour (and any opacity) from them. */
+  --bg-rgb: 17 18 16;
+  --charcoal-rgb: 23 24 22;
+  --surface-rgb: 42 42 38;
+  --ink-rgb: 243 240 232;        /* primary text + hairlines */
+  --gold-rgb: 198 166 107;
+  --gold-light-rgb: 228 189 123;
+
+  /* Fixed channels — never flip. Used for text and scrims that sit over photos. */
+  --scrim-rgb: 17 18 16;
+  --on-photo-rgb: 243 240 232;
+
+  --bg: rgb(var(--bg-rgb));
+  --charcoal: rgb(var(--charcoal-rgb));
   --warm: #2a2a26;
-  --ivory: #f3f0e8;
-  --gold: #c6a66b;
-  --gold-light: #e4bd7b;
-  --stone: #777873;
+  --surface: rgb(var(--surface-rgb));
+  --ivory: rgb(var(--ink-rgb));          /* primary text — flips with the theme */
+  --on-photo: rgb(var(--on-photo-rgb));  /* text over photographs — stays light */
+  --gold: rgb(var(--gold-rgb));
+  --gold-light: rgb(var(--gold-light-rgb));
+  --stone: #9a9b93;
+  /* Teal is reserved for the Aurevia (Real Estate) identity only — not a second studio accent. */
   --teal: #0e3a36;
   --teal-bright: #20b49a;
-  --surface: #2a2a26;
-  --line: rgba(243, 240, 232, 0.14);
-  --gold-line: rgba(198, 166, 107, 0.55);
+  --line: rgb(var(--ink-rgb) / 0.14);
+  --gold-line: rgb(var(--gold-rgb) / 0.55);
+  --elev: 0 18px 44px -26px rgb(var(--gold-rgb) / 0.55);
   --danger: #d27a6c;
   --ok: #8fbf9a;
   --max: 90rem;
@@ -21,6 +39,24 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font-sans: var(--font-manrope), "Segoe UI", sans-serif;
   --font-display: var(--font-playfair), Georgia, serif;
+}
+
+/* Light theme — "Nocturne Gold, Daylight". Flips the channels; the deeper
+   ink-gold keeps the accent legible on paper where bright gold would fail. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-rgb: 244 241 233;         /* warm paper */
+  --charcoal-rgb: 236 232 222;   /* slightly deeper band */
+  --surface-rgb: 255 255 255;    /* white cards */
+  --ink-rgb: 22 23 18;           /* near-black text */
+  --gold-rgb: 138 106 46;        /* ink-gold: legible on paper */
+  --gold-light-rgb: 120 90 38;
+
+  --stone: #63645b;              /* darker muted — passes 4.5:1 on paper */
+  --line: rgb(var(--ink-rgb) / 0.12);
+  --gold-line: rgb(var(--gold-rgb) / 0.42);
+  --elev: 0 16px 40px -24px rgb(22 23 18 / 0.22);
 }
 
 * {
@@ -64,7 +100,7 @@ textarea {
 
 ::selection {
   background: var(--gold);
-  color: var(--bg);
+  color: #16170f;
 }
 
 :focus-visible {
@@ -163,7 +199,7 @@ textarea {
 
 .btn-primary:hover {
   background: var(--gold-light);
-  box-shadow: 0 14px 36px -12px rgba(198, 166, 107, 0.6);
+  box-shadow: 0 14px 36px -12px rgb(var(--gold-rgb) / 0.6);
 }
 
 .btn-ghost {
@@ -174,8 +210,8 @@ textarea {
 
 .btn-ghost:hover {
   border-color: var(--gold-line);
-  background: rgba(198, 166, 107, 0.07);
-  box-shadow: 0 0 26px -8px rgba(198, 166, 107, 0.32);
+  background: rgb(var(--gold-rgb) / 0.07);
+  box-shadow: 0 0 26px -8px rgb(var(--gold-rgb) / 0.32);
 }
 
 .site-header {
@@ -183,15 +219,29 @@ textarea {
   top: 0;
   z-index: 40;
   height: var(--header);
-  background: rgba(17, 18, 16, 0.42);
-  backdrop-filter: blur(18px);
+  /* At the top the header sits over the dark hero in BOTH themes: light text
+     and a soft downward scrim, not a flat blurred band. */
+  background: linear-gradient(180deg, rgb(var(--scrim-rgb) / 0.6), rgb(var(--scrim-rgb) / 0));
+  color: var(--on-photo);
+  --ink-rgb: var(--on-photo-rgb);
+  --gold-rgb: 198 166 107;
   border-bottom: 1px solid transparent;
-  transition: border-color 220ms var(--ease), background 220ms var(--ease);
+  transition: border-color 220ms var(--ease), background 220ms var(--ease), color 220ms var(--ease);
 }
 
+/* Once scrolled it becomes a clean themed bar: dark in dark, paper in light. */
 .site-header.is-scrolled {
-  background: rgba(17, 18, 16, 0.92);
+  background: rgb(var(--bg-rgb) / 0.9);
+  backdrop-filter: blur(18px);
+  color: var(--ivory);
+  --ink-rgb: 243 240 232;
+  --gold-rgb: 198 166 107;
   border-bottom-color: var(--line);
+}
+
+:root[data-theme="light"] .site-header.is-scrolled {
+  --ink-rgb: 22 23 18;
+  --gold-rgb: 138 106 46;
 }
 
 .header-inner {
@@ -224,7 +274,7 @@ textarea {
 
 .nav-desktop a {
   position: relative;
-  color: rgba(243, 240, 232, 0.78);
+  color: rgb(var(--ink-rgb) / 0.78);
   font-size: 0.92rem;
   font-weight: 600;
 }
@@ -250,6 +300,42 @@ textarea {
   color: var(--gold);
   min-height: 2.75rem;
   padding-inline: 1.15rem;
+}
+
+/* Theme toggle — light signals only on hover (no movement), per the button rule. */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--ivory);
+  cursor: pointer;
+  transition: border-color 220ms var(--ease), color 220ms var(--ease), background 220ms var(--ease);
+}
+
+.theme-toggle:hover {
+  border-color: var(--gold-line);
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.08);
+}
+
+.theme-toggle svg {
+  display: block;
+}
+
+.theme-toggle .theme-toggle-moon {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-toggle .theme-toggle-sun {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-toggle .theme-toggle-moon {
+  display: block;
 }
 
 .menu-toggle {
@@ -315,7 +401,7 @@ textarea {
   padding: 0.45rem 0.85rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  color: var(--ivory);
+  color: var(--on-photo);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -346,7 +432,7 @@ textarea {
 .hero-copy > p:not(.hero-pill) {
   margin: 1.35rem 0 0;
   max-width: 34rem;
-  color: rgba(243, 240, 232, 0.72);
+  color: rgb(var(--on-photo-rgb) / 0.72);
   font-size: clamp(0.98rem, 1.3vw, 1.125rem);
 }
 
@@ -375,8 +461,8 @@ textarea {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(17, 18, 16, 0.98) 0%, rgba(17, 18, 16, 0.92) 24%, rgba(17, 18, 16, 0.58) 48%, rgba(17, 18, 16, 0.12) 76%, rgba(17, 18, 16, 0.22) 100%),
-    linear-gradient(180deg, rgba(17, 18, 16, 0.22), transparent 30%, rgba(17, 18, 16, 0.78));
+    linear-gradient(90deg, rgb(var(--scrim-rgb) / 0.98) 0%, rgb(var(--scrim-rgb) / 0.92) 24%, rgb(var(--scrim-rgb) / 0.58) 48%, rgb(var(--scrim-rgb) / 0.12) 76%, rgb(var(--scrim-rgb) / 0.22) 100%),
+    linear-gradient(180deg, rgb(var(--scrim-rgb) / 0.22), transparent 30%, rgb(var(--scrim-rgb) / 0.78));
 }
 
 .proof-strip {
@@ -391,59 +477,126 @@ textarea {
 }
 
 .proof-strip article {
-  padding: 1.45rem 1.2rem;
+  position: relative;
+  display: grid;
+  gap: 0.28rem;
+  padding: 1.55rem 1.35rem;
   background: var(--charcoal);
+  transition: transform 260ms var(--ease), border-color 260ms var(--ease),
+    box-shadow 260ms var(--ease), background 260ms var(--ease);
+}
+
+.proof-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--gold-line);
+  border-radius: 0.65rem;
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.06);
+  transition: background 260ms var(--ease), box-shadow 260ms var(--ease);
+}
+
+.proof-strip article:hover .proof-icon {
+  background: rgb(var(--gold-rgb) / 0.14);
+  box-shadow: 0 0 22px -6px rgb(var(--gold-rgb) / 0.7);
 }
 
 .proof-strip strong {
   display: block;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+  transition: color 260ms var(--ease);
 }
 
-.proof-strip span {
+.proof-strip article:hover strong {
+  color: var(--gold-light);
+}
+
+.proof-detail {
   color: var(--stone);
   font-size: 0.92rem;
+}
+
+.proof-meta {
+  margin-top: 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--gold-rgb) / 0.82);
 }
 
 .experience-grid {
   display: grid;
   gap: 1rem;
+  grid-auto-rows: 15rem;
 }
 
+/* Image-forward "poster" card: photo fills, content overlays the bottom. */
 .experience-card {
   position: relative;
-  display: grid;
+  display: block;
   overflow: hidden;
-  min-height: 100%;
+  min-height: 15rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--surface);
-  transition: transform 240ms var(--ease), border-color 240ms var(--ease);
+  transition: transform 260ms var(--ease), border-color 260ms var(--ease),
+    box-shadow 260ms var(--ease);
 }
 
 .experience-card:hover,
 .experience-card:focus-visible {
   transform: translateY(-4px);
-  border-color: var(--gold-line);
+  border-color: color-mix(in srgb, var(--accent, var(--gold)) 60%, transparent);
+  box-shadow: 0 18px 44px -24px color-mix(in srgb, var(--accent, var(--gold)) 75%, transparent);
 }
 
-.experience-media {
-  position: relative;
-  aspect-ratio: 5 / 4;
-  overflow: hidden;
+.xp-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 
-.experience-media > img:not(.experience-icon),
-.experience-media > span img {
+.xp-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 350ms var(--ease);
+  transform: scale(1.01);
+  transition: transform 600ms var(--ease);
 }
 
-.experience-card:hover .experience-media > img:not(.experience-icon),
-.experience-card:hover .experience-media > span img {
-  transform: scale(1.05);
+.experience-card:hover .xp-media img,
+.experience-card:focus-visible .xp-media img {
+  transform: scale(1.08);
+}
+
+/* Readability scrim; warms to the card's accent on hover. */
+.xp-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--scrim-rgb) / 0.08) 0%,
+    rgb(var(--scrim-rgb) / 0.34) 42%,
+    rgb(var(--scrim-rgb) / 0.92) 100%
+  );
+  transition: background 320ms var(--ease);
+}
+
+.experience-card:hover .xp-media::after,
+.experience-card:focus-visible .xp-media::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent, var(--gold)) 10%, transparent) 0%,
+    rgb(var(--scrim-rgb) / 0.5) 46%,
+    rgb(var(--scrim-rgb) / 0.96) 100%
+  );
 }
 
 .sr-only {
@@ -458,77 +611,83 @@ textarea {
   border: 0;
 }
 
-.experience-media::after {
-  content: "";
+.xp-overlay {
   position: absolute;
   inset: auto 0 0;
-  height: 46%;
-  background: linear-gradient(180deg, transparent, rgba(17, 18, 16, 0.88));
+  z-index: 2;
+  display: grid;
+  gap: 0.3rem;
+  padding: 1.1rem 1.15rem 1.2rem;
 }
 
-.experience-icon {
-  position: absolute;
-  left: 0.9rem;
-  bottom: 0.9rem;
-  z-index: 1;
-  width: 2.2rem;
-  height: 2.2rem;
-  padding: 0.4rem;
-  border: 1px solid var(--gold-line);
-  border-radius: 0.55rem;
-  background: rgba(17, 18, 16, 0.7);
+.xp-num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--accent, var(--gold));
 }
 
-.experience-body {
+.xp-overlay h3 {
+  margin: 0;
+  font-size: 1.18rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.xp-label {
+  margin: 0;
+  color: rgb(var(--on-photo-rgb) / 0.72);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+/* Hidden until hover/focus — the curiosity payoff. */
+.xp-reveal {
   display: grid;
   gap: 0.55rem;
-  padding: 1rem 1rem 1.15rem;
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  overflow: hidden;
+  transition: max-height 420ms var(--ease), opacity 320ms var(--ease),
+    transform 420ms var(--ease), margin-top 420ms var(--ease);
 }
 
-.experience-body small {
-  color: var(--gold);
-  font-weight: 600;
-  letter-spacing: 0.12em;
+.experience-card:hover .xp-reveal,
+.experience-card:focus-visible .xp-reveal {
+  max-height: 10rem;
+  margin-top: 0.5rem;
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.experience-body h3 {
+.xp-teaser {
   margin: 0;
-  font-size: 1.1rem;
+  color: var(--on-photo);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
-.experience-body p {
-  margin: 0;
-  color: var(--stone);
-  font-size: 0.92rem;
-}
-
-.experience-cta {
+.xp-cta {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin-top: 0.35rem;
-  color: var(--gold);
-  font-size: 0.88rem;
+  color: var(--accent, var(--gold));
+  font-size: 0.86rem;
   font-weight: 600;
-}
-
-.experience-card:hover .experience-cta span {
-  transform: translateX(4px);
-}
-
-.experience-cta span {
-  transition: transform 220ms var(--ease);
 }
 
 .status-chip {
   position: absolute;
   top: 0.8rem;
   right: 0.8rem;
-  z-index: 1;
+  z-index: 3;
   padding: 0.28rem 0.55rem;
   border-radius: 999px;
-  background: rgba(17, 18, 16, 0.78);
-  color: var(--ivory);
+  background: rgb(var(--scrim-rgb) / 0.78);
+  color: var(--on-photo);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -567,7 +726,7 @@ textarea {
   align-content: center;
   gap: 1.1rem;
   background:
-    radial-gradient(circle at 50% 38%, rgba(198, 166, 107, 0.16), transparent 42%),
+    radial-gradient(circle at 50% 38%, rgb(var(--gold-rgb) / 0.16), transparent 42%),
     linear-gradient(180deg, #1c1d1a, #121310);
 }
 
@@ -628,15 +787,56 @@ textarea {
   padding: 1.4rem;
 }
 
+/* Capability tiles read as a bento, not a row of identical cards. */
+.capability-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 12.5rem;
+  overflow: hidden;
+  transition: transform 260ms var(--ease), border-color 260ms var(--ease),
+    box-shadow 260ms var(--ease), background 260ms var(--ease);
+}
+
+.capability-card:hover,
+.capability-card:focus-within {
+  transform: translateY(-4px);
+  border-color: var(--gold-line);
+  background: #2f2f2a;
+  box-shadow: 0 18px 44px -26px rgb(var(--gold-rgb) / 0.6);
+}
+
+.capability-index {
+  position: absolute;
+  top: 1rem;
+  right: 1.15rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgb(var(--gold-rgb) / 0.45);
+  transition: color 260ms var(--ease);
+}
+
+.capability-card:hover .capability-index {
+  color: var(--gold);
+}
+
 .capability-icon {
   display: inline-grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.7rem;
+  height: 2.7rem;
   margin-bottom: 1rem;
   border: 1px solid var(--gold-line);
   border-radius: 0.7rem;
   color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.06);
+  transition: background 260ms var(--ease), box-shadow 260ms var(--ease);
+}
+
+.capability-card:hover .capability-icon {
+  background: rgb(var(--gold-rgb) / 0.14);
+  box-shadow: 0 0 22px -6px rgb(var(--gold-rgb) / 0.7);
 }
 
 .capability-card h3,
@@ -649,6 +849,10 @@ textarea {
 .process-card p {
   margin: 0;
   color: var(--stone);
+}
+
+.capability-card.is-wide p {
+  max-width: 52ch;
 }
 
 .process-grid {
@@ -742,6 +946,20 @@ textarea {
   gap: 0.55rem;
 }
 
+/* Oversized wordmark anchors the footer. */
+.footer-wordmark {
+  margin-top: 2.8rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 13vw, 9.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--ink-rgb) / 0.16);
+  text-stroke: 1px rgb(var(--ink-rgb) / 0.16);
+  user-select: none;
+  pointer-events: none;
+}
+
 .footer-base {
   display: flex;
   flex-wrap: wrap;
@@ -784,7 +1002,7 @@ textarea {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent, rgba(17, 18, 16, 0.8));
+  background: linear-gradient(180deg, transparent, rgb(var(--scrim-rgb) / 0.8));
 }
 
 .note {
@@ -883,15 +1101,45 @@ textarea {
     border-radius: 1rem;
     background: rgba(23, 24, 22, 0.82);
     backdrop-filter: blur(16px);
-    padding: 1.2rem 1.05rem;
+    padding: 1.5rem 1.45rem;
+  }
+
+  .proof-strip article:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold-line);
+    background: rgba(30, 31, 28, 0.9);
+    box-shadow: 0 22px 50px -28px rgb(var(--gold-rgb) / 0.6);
   }
 
   .proof-strip strong {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
   }
 
   .experience-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-flow: dense;
+  }
+
+  .experience-card.is-wide {
+    grid-column: span 2;
+  }
+
+  .experience-card.is-live {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .experience-card.is-live .xp-num {
+    font-size: 1.15rem;
+  }
+
+  .experience-card.is-live .xp-overlay h3 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+  }
+
+  .experience-card.is-live .xp-label {
+    max-width: 42ch;
+    font-size: 0.95rem;
   }
 
   .process-grid {
@@ -915,13 +1163,40 @@ textarea {
   }
 
   .capability-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-flow: dense;
+  }
+
+  .capability-card {
+    grid-column: span 3;
+  }
+
+  .capability-card.is-wide {
+    grid-column: span 3;
   }
 }
 
 @media (min-width: 1280px) {
   .experience-grid {
-    grid-template-columns: repeat(5, 1fr);
+    grid-auto-rows: 16rem;
+  }
+
+  .capability-card {
+    grid-column: span 2;
+  }
+
+  .capability-card.is-wide {
+    grid-column: span 4;
+  }
+}
+
+/* Touch devices have no hover — reveal the teaser by default. */
+@media (hover: none) {
+  .xp-reveal {
+    max-height: 10rem;
+    margin-top: 0.5rem;
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -947,7 +1222,7 @@ textarea {
   }
 
   .hero-visual::after {
-    background: linear-gradient(180deg, rgba(17, 18, 16, 0.42), rgba(17, 18, 16, 0.18) 42%, rgba(17, 18, 16, 0.38));
+    background: linear-gradient(180deg, rgb(var(--scrim-rgb) / 0.42), rgb(var(--scrim-rgb) / 0.18) 42%, rgb(var(--scrim-rgb) / 0.38));
   }
 }
 
@@ -958,16 +1233,11 @@ textarea {
 
   .hero-visual::after {
     background:
-      linear-gradient(90deg, rgba(17, 18, 16, 0.98) 0%, rgba(17, 18, 16, 0.9) 28%, rgba(17, 18, 16, 0.62) 52%, rgba(17, 18, 16, 0.18) 78%, rgba(17, 18, 16, 0.22) 100%),
-      linear-gradient(180deg, rgba(17, 18, 16, 0.22), transparent 30%, rgba(17, 18, 16, 0.78));
+      linear-gradient(90deg, rgb(var(--scrim-rgb) / 0.98) 0%, rgb(var(--scrim-rgb) / 0.9) 28%, rgb(var(--scrim-rgb) / 0.62) 52%, rgb(var(--scrim-rgb) / 0.18) 78%, rgb(var(--scrim-rgb) / 0.22) 100%),
+      linear-gradient(180deg, rgb(var(--scrim-rgb) / 0.22), transparent 30%, rgb(var(--scrim-rgb) / 0.78));
   }
 }
 
-@media (min-width: 1280px) {
-  .capability-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
 
 @media (max-width: 767px) {
   .btn {
@@ -1059,7 +1329,7 @@ textarea {
   width: 58px;
   height: 58px;
   margin: -29px 0 0 -29px;
-  background: rgba(198, 166, 107, 0.08);
+  background: rgb(var(--gold-rgb) / 0.08);
 }
 
 /* Preloader: gold bars + wordmark, panel lifts away. */
@@ -1135,7 +1405,7 @@ textarea {
   width: 48%;
   height: 72%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(198, 166, 107, 0.22), transparent 72%);
+  background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.22), transparent 72%);
   filter: blur(44px);
 }
 
@@ -1184,7 +1454,7 @@ textarea {
   width: 1px;
   height: 2.2rem;
   overflow: hidden;
-  background: rgba(198, 166, 107, 0.2);
+  background: rgb(var(--gold-rgb) / 0.2);
 }
 
 .hero-scroll-cue i::after {
@@ -1218,14 +1488,17 @@ textarea {
   margin-bottom: clamp(2rem, 4.5vw, 3.4rem);
 }
 
+/* Cursor-tracked spotlight in the card's own accent. */
 .experience-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(198, 166, 107, 0.18), transparent 62%);
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent, var(--gold)) 24%, transparent), transparent 64%);
+  mix-blend-mode: screen;
   transition: opacity 320ms var(--ease);
 }
 
@@ -1235,53 +1508,38 @@ textarea {
 }
 
 .experience-card.is-live {
-  border-color: var(--gold-line);
+  border-color: color-mix(in srgb, var(--accent, var(--gold)) 55%, transparent);
 }
 
-.experience-body {
-  position: relative;
-  overflow: hidden;
-}
-
-.experience-body > * {
-  position: relative;
-  z-index: 1;
-}
-
-.experience-index {
-  position: absolute;
-  right: 0.3rem;
-  bottom: -1.4rem;
-  z-index: 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 5.5rem;
-  line-height: 1;
-  color: rgba(198, 166, 107, 0.09);
-  pointer-events: none;
+/* The live card is the hero — keep its teaser open as a standing invitation. */
+.experience-card.is-live .xp-reveal {
+  max-height: 10rem;
+  margin-top: 0.5rem;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .status-chip.is-live {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  background: rgba(198, 166, 107, 0.16);
-  color: var(--gold-light);
-  border: 1px solid var(--gold-line);
-  box-shadow: 0 0 20px -4px rgba(198, 166, 107, 0.5);
+  background: color-mix(in srgb, var(--accent, var(--gold)) 18%, rgb(var(--scrim-rgb) / 0.7));
+  color: var(--on-photo);
+  border: 1px solid color-mix(in srgb, var(--accent, var(--gold)) 55%, transparent);
+  box-shadow: 0 0 20px -4px color-mix(in srgb, var(--accent, var(--gold)) 60%, transparent);
 }
 
 .status-chip.is-live i {
   width: 0.42rem;
   height: 0.42rem;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--accent, var(--gold));
   animation: live-pulse 2s var(--ease) infinite;
 }
 
 @keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(198, 166, 107, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 9px rgba(198, 166, 107, 0); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent, var(--gold)) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 9px transparent; }
 }
 
 /* Process — scrubbed timeline that draws its gold connector as you scroll. */
@@ -1312,7 +1570,7 @@ textarea {
   background: linear-gradient(var(--gold-light), var(--gold));
   transform: scaleY(0);
   transform-origin: top center;
-  box-shadow: 0 0 16px -2px rgba(198, 166, 107, 0.5);
+  box-shadow: 0 0 16px -2px rgb(var(--gold-rgb) / 0.5);
 }
 
 .process-card {
@@ -1335,7 +1593,7 @@ textarea {
 
 .process-card.is-active .process-node {
   background: var(--gold);
-  box-shadow: 0 0 16px -1px rgba(198, 166, 107, 0.7);
+  box-shadow: 0 0 16px -1px rgb(var(--gold-rgb) / 0.7);
 }
 
 .process-card.is-active small {
@@ -1413,7 +1671,7 @@ textarea {
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(243, 240, 232, 0.62);
+  color: rgb(var(--ink-rgb) / 0.62);
   white-space: nowrap;
 }
 
@@ -1508,7 +1766,7 @@ textarea {
   position: absolute;
   inset: -20% 40% 45% -20%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(198, 166, 107, 0.18), transparent 70%);
+  background: radial-gradient(closest-side, rgb(var(--gold-rgb) / 0.18), transparent 70%);
   filter: blur(30px);
 }
 
@@ -1616,6 +1874,259 @@ textarea {
   animation: live-pulse 2s var(--ease) infinite;
 }
 
+/* ===================== About / founder page ===================== */
+.about-stats {
+  display: grid;
+  gap: 1px;
+  margin-top: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.about-stats > div {
+  padding: 1.1rem 1.2rem;
+  background: var(--surface);
+}
+
+.about-stats strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.about-stats span {
+  color: var(--stone);
+  font-size: 0.85rem;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+}
+
+.skill-groups,
+.case-grid,
+.edu-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.skill-group,
+.case-card,
+.edu-item {
+  padding: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.skill-group h3 {
+  margin: 0 0 0.9rem;
+  font-size: 1rem;
+}
+
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.skill-tag {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: rgb(var(--ink-rgb) / 0.82);
+  transition: border-color 220ms var(--ease), color 220ms var(--ease);
+}
+
+.skill-tag:hover {
+  border-color: var(--gold-line);
+  color: var(--ivory);
+}
+
+.case-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: border-color 240ms var(--ease), transform 240ms var(--ease);
+}
+
+.case-card:hover {
+  border-color: var(--gold-line);
+  transform: translateY(-4px);
+}
+
+.case-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.case-tagline {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+}
+
+.case-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.case-stack span {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--stone);
+}
+
+.case-points,
+.xp-points {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.38rem;
+  color: var(--stone);
+  font-size: 0.92rem;
+}
+
+.case-points li,
+.xp-points li {
+  line-height: 1.5;
+}
+
+.edu-item h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.02rem;
+}
+
+.edu-item p {
+  margin: 0;
+  color: var(--stone);
+  font-size: 0.9rem;
+}
+
+.edu-item .edu-period {
+  margin-top: 0.4rem;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.about-connect {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+/* Experience timeline — drawing vertical connector. */
+.xp-timeline {
+  position: relative;
+}
+
+.xp-line,
+.xp-line-fill {
+  position: absolute;
+  z-index: 1;
+  left: 0.5rem;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 2px;
+  border-radius: 2px;
+}
+
+.xp-line {
+  background: var(--line);
+}
+
+.xp-line-fill {
+  background: linear-gradient(var(--gold-light), var(--gold));
+  transform: scaleY(0);
+  transform-origin: top center;
+  box-shadow: 0 0 16px -2px rgb(var(--gold-rgb) / 0.5);
+}
+
+.xp-list {
+  display: grid;
+  gap: clamp(1.8rem, 3vw, 2.8rem);
+}
+
+.xp-item {
+  position: relative;
+  padding-left: 2.2rem;
+}
+
+.xp-node {
+  position: absolute;
+  z-index: 2;
+  left: 0.05rem;
+  top: 0.35rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  border: 1px solid var(--gold-line);
+  background: var(--bg);
+  transition: background 320ms var(--ease), box-shadow 320ms var(--ease);
+}
+
+.xp-item.is-active .xp-node {
+  background: var(--gold);
+  box-shadow: 0 0 16px -1px rgb(var(--gold-rgb) / 0.7);
+}
+
+.xp-head h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.xp-meta {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.xp-meta strong {
+  color: var(--ivory);
+  font-weight: 600;
+}
+
+.xp-period {
+  margin: 0.15rem 0 0.85rem;
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+@media (min-width: 640px) {
+  .about-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .skill-groups,
+  .edu-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .case-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1626,6 +2137,18 @@ textarea {
   .preloader,
   .grain {
     display: none !important;
+  }
+
+  .xp-line-fill {
+    transform: none !important;
+  }
+
+  .xp-item .xp-node {
+    background: var(--gold);
+  }
+
+  .case-card:hover {
+    transform: none;
   }
 
   .scroll-fill * {
@@ -1648,7 +2171,16 @@ textarea {
   }
 
   .experience-card:hover,
+  .capability-card:hover,
+  .proof-strip article:hover,
   .btn:hover {
+    transform: none;
+  }
+
+  .xp-reveal {
+    max-height: 10rem;
+    margin-top: 0.5rem;
+    opacity: 1;
     transform: none;
   }
 
@@ -1660,4 +2192,76 @@ textarea {
     animation: none;
     transition: none;
   }
+}
+
+/* ============================================================
+   Over-photo scopes — these sit on dark photographs in BOTH
+   themes, so their ink channel is pinned to the always-light
+   value. Nothing here changes in dark mode (the channels match).
+   ============================================================ */
+.hero,
+.experience-card {
+  --ink-rgb: var(--on-photo-rgb);
+  --gold-rgb: 198 166 107; /* keep bright gold vivid over photos */
+  --stone: #b9b9b2;
+  /* Explicit colour so inherited text (the h1, card titles) stays light in
+     both themes — inheritance carries body's computed colour, not the token. */
+  color: var(--on-photo);
+}
+
+/* ============================================================
+   Light theme — component-level overrides for the few surfaces
+   that use literal dark hex values rather than channel tokens.
+   ============================================================ */
+:root[data-theme="light"] .btn-primary {
+  color: #fff;
+}
+
+:root[data-theme="light"] .portrait-frame {
+  background:
+    radial-gradient(circle at 50% 38%, rgb(var(--gold-rgb) / 0.16), transparent 42%),
+    linear-gradient(180deg, #ffffff, #f1ede2);
+}
+
+:root[data-theme="light"] .site-footer {
+  background: #efece3;
+}
+
+:root[data-theme="light"] .capability-card:hover {
+  background: #fbfaf5;
+}
+
+:root[data-theme="light"] .proof-strip article {
+  background: rgb(255 255 255 / 0.9);
+}
+
+:root[data-theme="light"] .proof-strip article:hover {
+  background: rgb(255 255 255 / 0.98);
+}
+
+/* Depth reads through soft neutral shadows on light, not gold glows. */
+:root[data-theme="light"] .experience-card:hover,
+:root[data-theme="light"] .experience-card:focus-visible,
+:root[data-theme="light"] .capability-card:hover,
+:root[data-theme="light"] .proof-strip article:hover,
+:root[data-theme="light"] .case-card:hover {
+  box-shadow: 0 18px 42px -24px rgb(22 23 18 / 0.28);
+}
+
+/* Grain reads as paper texture, not dirt, at a lower strength. */
+:root[data-theme="light"] .grain {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+}
+
+/* Founder card flips to a light panel so it matches the about panel beside it. */
+:root[data-theme="light"] .founder-card {
+  background: linear-gradient(180deg, #ffffff, #f4f1e9);
+}
+
+/* Form fields: light inputs on the white contact card (dark hex would stay black). */
+:root[data-theme="light"] .field input,
+:root[data-theme="light"] .field select,
+:root[data-theme="light"] .field textarea {
+  background: #fbfaf6;
 }

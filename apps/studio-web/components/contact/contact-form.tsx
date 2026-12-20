@@ -31,6 +31,20 @@ export function ContactForm({ defaultType = "" }: { defaultType?: string }) {
     setValues((current) => ({ ...current, [key]: value }));
   }
 
+  // Validate a single field on blur (skill: validate on blur, not submit-only).
+  function validateField(key: keyof ContactErrors) {
+    const all = validateContact(values);
+    setErrors((current) => {
+      const next = { ...current };
+      if (all[key]) {
+        next[key] = all[key];
+      } else {
+        delete next[key];
+      }
+      return next;
+    });
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors = validateContact(values);
@@ -92,6 +106,7 @@ export function ContactForm({ defaultType = "" }: { defaultType?: string }) {
           aria-describedby={errors.name ? "name-error" : undefined}
           value={values.name}
           onChange={(event) => update("name", event.target.value)}
+          onBlur={() => validateField("name")}
         />
         {errors.name ? (
           <span className="error" id="name-error">
@@ -111,6 +126,7 @@ export function ContactForm({ defaultType = "" }: { defaultType?: string }) {
           aria-describedby={errors.email ? "email-error" : undefined}
           value={values.email}
           onChange={(event) => update("email", event.target.value)}
+          onBlur={() => validateField("email")}
         />
         {errors.email ? (
           <span className="error" id="email-error">
@@ -156,6 +172,7 @@ export function ContactForm({ defaultType = "" }: { defaultType?: string }) {
           aria-describedby={errors.details ? "details-error" : undefined}
           value={values.details}
           onChange={(event) => update("details", event.target.value)}
+          onBlur={() => validateField("details")}
         />
         {errors.details ? (
           <span className="error" id="details-error">

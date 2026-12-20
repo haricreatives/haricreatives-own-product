@@ -30,6 +30,9 @@ export function SiteFooter() {
           </Link>
         </div>
       </div>
+      <div className="wrap footer-wordmark" aria-hidden="true">
+        HARI CREATIVES
+      </div>
       <div className="wrap footer-base">
         <p>© {new Date().getFullYear()} HARI CREATIVES. All rights reserved.</p>
         <p>Concept demos are fictional studies, not client work.</p>

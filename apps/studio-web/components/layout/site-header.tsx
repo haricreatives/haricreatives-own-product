@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { navItems } from "@/data/site";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -85,6 +86,7 @@ export function SiteHeader() {
             Start a Project
             <span aria-hidden="true">↗</span>
           </Link>
+          <ThemeToggle />
           <button
             ref={toggleRef}
             className="menu-toggle"

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,38 +21,42 @@ export function ExperienceCard({ experience }: { experience: Experience }) {
   return (
     <Link
       ref={ref}
-      className={`experience-card${live ? " is-live" : ""}`}
+      className={`experience-card${live ? " is-live" : ""}${experience.tile === "wide" ? " is-wide" : ""}`}
       href={experience.href}
       onPointerMove={onPointerMove}
+      style={{ "--accent": experience.accent } as CSSProperties}
       data-exp
     >
-      <div className="experience-media">
+      <div className="xp-media">
         <Image
           src={experience.image}
           alt={experience.imageAlt}
           fill
-          sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 20vw"
+          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 40vw"
         />
-        <img className="experience-icon" src={experience.icon} alt="" />
-        {live ? (
-          <span className="status-chip is-live">
-            <i aria-hidden="true" />
-            Live concept
-          </span>
-        ) : (
-          <span className="status-chip">Coming soon</span>
-        )}
       </div>
-      <div className="experience-body">
-        <span className="experience-index" aria-hidden="true">
+
+      {live ? (
+        <span className="status-chip is-live">
+          <i aria-hidden="true" />
+          Live concept
+        </span>
+      ) : (
+        <span className="status-chip">Coming soon</span>
+      )}
+
+      <div className="xp-overlay">
+        <span className="xp-num" aria-hidden="true">
           {experience.number}
         </span>
-        <small>{experience.number}</small>
         <h3>{experience.name}</h3>
-        <p>{experience.description}</p>
-        <span className="experience-cta">
-          {live ? "Explore live demo" : "Explore Experience"} <span aria-hidden="true">→</span>
-        </span>
+        <p className="xp-label">{experience.description}</p>
+        <div className="xp-reveal">
+          <p className="xp-teaser">{experience.teaser}</p>
+          <span className="xp-cta">
+            {live ? "Explore live demo" : "Open experience"} <span aria-hidden="true">→</span>
+          </span>
+        </div>
       </div>
     </Link>
   );

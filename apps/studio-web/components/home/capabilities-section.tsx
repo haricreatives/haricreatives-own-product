@@ -19,10 +19,12 @@ export function CapabilitiesSection() {
         <div className="capability-grid">
           {capabilities.map((item, index) => {
             const Icon = icons[index] ?? Compass;
+            const wide = index === 0 || index === 3;
             return (
-              <article className="capability-card" key={item.title}>
+              <article className={`capability-card${wide ? " is-wide" : ""}`} key={item.title}>
+                <span className="capability-index" aria-hidden="true">{`0${index + 1}`}</span>
                 <span className="capability-icon" aria-hidden="true">
-                  <Icon size={20} strokeWidth={1.6} />
+                  <Icon size={22} strokeWidth={1.6} />
                 </span>
                 <h3>{item.title}</h3>
                 <p>{item.body}</p>

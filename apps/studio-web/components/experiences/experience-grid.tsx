@@ -14,24 +14,26 @@ export function ExperienceGrid() {
     if (!root || prefersReducedMotion()) return;
 
     const cards = gsap.utils.toArray<HTMLElement>("[data-exp]", root);
-    gsap.set(cards, { y: 36, autoAlpha: 0 });
+    gsap.set(cards, { y: 28, scale: 0.94, autoAlpha: 0 });
 
-    const triggers = ScrollTrigger.batch(cards, {
-      start: "top 90%",
+    const trigger = ScrollTrigger.create({
+      trigger: root,
+      start: "top 82%",
       once: true,
-      onEnter: (batch) =>
-        gsap.to(batch, {
+      onEnter: () =>
+        gsap.to(cards, {
           y: 0,
+          scale: 1,
           autoAlpha: 1,
-          duration: 0.7,
+          duration: 0.55,
           ease: "power3.out",
-          stagger: 0.09,
+          stagger: { each: 0.06, from: "center", grid: "auto" },
           overwrite: true,
         }),
     });
 
     return () => {
-      triggers.forEach((trigger) => trigger.kill());
+      trigger.kill();
       gsap.set(cards, { clearProps: "opacity,visibility,transform" });
     };
   }, []);
