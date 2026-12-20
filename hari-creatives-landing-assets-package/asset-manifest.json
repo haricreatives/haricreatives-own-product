@@ -1,0 +1,28 @@
+{
+  "brand": "HARI CREATIVES",
+  "palette": {
+    "background": "#0B0B0B",
+    "surface": "#151514",
+    "surface2": "#1F1E1A",
+    "gold": "#C6A66B",
+    "ivory": "#F3F0E8",
+    "muted": "#8B8A83",
+    "teal": "#20B49A"
+  },
+  "fonts": {
+    "body": "Manrope",
+    "display": "Playfair Display"
+  },
+  "industry_images": [
+    "bakery.webp",
+    "restaurant.webp",
+    "real-estate.webp",
+    "fashion-ecommerce.webp",
+    "hotel-resort.webp",
+    "healthcare-clinic.webp",
+    "corporate-business.webp",
+    "saas-technology.webp",
+    "creative-agency.webp",
+    "education-elearning.webp"
+  ]
+}

@@ -17,10 +17,11 @@ Aurevia images are AES-256-GCM ciphertext in schema `aurevia`. The site loads th
 
 ```bash
 npm install
-npm run db:generate
 npm run db:push
 npm run dev
 ```
+
+`npm run dev` generates the Prisma client, then starts every app together: Aurevia web, the platform API, and the Aurevia media API.
 
 Seed Aurevia images after the database is up:
 

@@ -8,8 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo dev",
+    "dev": "node scripts/run-dev.mjs",
     "build": "turbo build",
+    "postinstall": "npm run db:generate",
     "db:generate": "npm run db:generate -w @haricreatives/db",
     "db:push": "npm run db:push -w @haricreatives/db",
     "db:create": "node scripts/create-database.mjs"
