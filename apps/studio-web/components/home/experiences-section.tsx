@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExperienceGrid } from "@/components/experiences/experience-grid";
 import { Reveal } from "@/components/motion/reveal";
+import { ScrollFill } from "@/components/motion/scroll-fill";
 
 export function ExperiencesSection() {
   return (
@@ -18,6 +19,7 @@ export function ExperiencesSection() {
             </p>
           </div>
         </Reveal>
+        <ScrollFill className="experience-statement" text="Ten industries. Ten identities. One studio." />
         <ExperienceGrid />
         <p style={{ marginTop: "1.5rem" }}>
           <Link className="btn btn-ghost" href="/experiences">

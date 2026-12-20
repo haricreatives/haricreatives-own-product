@@ -1203,6 +1203,87 @@ textarea {
   100% { transform: translateY(260%); }
 }
 
+/* Experiences — scroll-fill statement, spotlight grid, index watermark, live badge. */
+.scroll-fill {
+  margin: 0;
+  max-width: 48rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--ivory);
+}
+
+.experience-statement {
+  margin-bottom: clamp(2rem, 4.5vw, 3.4rem);
+}
+
+.experience-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(198, 166, 107, 0.18), transparent 62%);
+  transition: opacity 320ms var(--ease);
+}
+
+.experience-card:hover::before,
+.experience-card:focus-visible::before {
+  opacity: 1;
+}
+
+.experience-card.is-live {
+  border-color: var(--gold-line);
+}
+
+.experience-body {
+  position: relative;
+  overflow: hidden;
+}
+
+.experience-body > * {
+  position: relative;
+  z-index: 1;
+}
+
+.experience-index {
+  position: absolute;
+  right: 0.3rem;
+  bottom: -1.4rem;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 5.5rem;
+  line-height: 1;
+  color: rgba(198, 166, 107, 0.09);
+  pointer-events: none;
+}
+
+.status-chip.is-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background: rgba(198, 166, 107, 0.16);
+  color: var(--gold-light);
+  border: 1px solid var(--gold-line);
+  box-shadow: 0 0 20px -4px rgba(198, 166, 107, 0.5);
+}
+
+.status-chip.is-live i {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: live-pulse 2s var(--ease) infinite;
+}
+
+@keyframes live-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(198, 166, 107, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 9px rgba(198, 166, 107, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1213,6 +1294,10 @@ textarea {
   .preloader,
   .grain {
     display: none !important;
+  }
+
+  .scroll-fill * {
+    opacity: 1 !important;
   }
 
   *,
