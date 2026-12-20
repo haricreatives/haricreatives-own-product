@@ -3,8 +3,9 @@
 Turborepo for the HARI CREATIVES portfolio. Each demo site is its own pair of processes: a Next.js app and a Node API microservice. They share PostgreSQL database `haricreatives`, and each site owns a Postgres schema.
 
 ```
+apps/studio-web     HARI CREATIVES portfolio on port 3000
 apps/api            Platform API on port 4000
-apps/aurevia-web    Aurevia Estates site on port 3000
+apps/aurevia-web    Aurevia Estates site on port 3001
 apps/aurevia-api    Aurevia media service on port 4010
 packages/db         Prisma client. Site tables live in their own schema.
 ```
@@ -21,7 +22,7 @@ npm run db:push
 npm run dev
 ```
 
-`npm run dev` generates the Prisma client, then starts every app together: Aurevia web, the platform API, and the Aurevia media API.
+`npm run dev` generates the Prisma client, then starts every app together: the HARI CREATIVES portfolio, Aurevia web, the platform API, and the Aurevia media API.
 
 Seed Aurevia images after the database is up:
 
@@ -29,7 +30,7 @@ Seed Aurevia images after the database is up:
 npm run media:seed -w @haricreatives/aurevia-api
 ```
 
-Open http://localhost:3000. Health checks:
+Open http://localhost:3000 for the studio site. The Aurevia real-estate concept is at http://localhost:3001. Health checks:
 
 - http://localhost:4000/health
 - http://localhost:4010/health
