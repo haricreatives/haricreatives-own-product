@@ -219,29 +219,37 @@ textarea {
   top: 0;
   z-index: 40;
   height: var(--header);
-  /* At the top the header sits over the dark hero in BOTH themes: light text
-     and a soft downward scrim, not a flat blurred band. */
-  background: linear-gradient(180deg, rgb(var(--scrim-rgb) / 0.6), rgb(var(--scrim-rgb) / 0));
+  /* The navbar is STRICTLY theme-independent: an opaque dark bar in both light
+     and dark mode. It is an in-flow sticky element sitting ABOVE the hero, so a
+     translucent background would reveal the themed body colour behind it (dark
+     body in dark mode, light body in light mode) and wash out in light mode.
+     Built only from the static --scrim-rgb (never a themed token). */
+  background: linear-gradient(180deg, rgb(26 27 24), rgb(var(--scrim-rgb)));
   color: var(--on-photo);
+  /* Pin the full token set so the navbar is static across themes — always the
+     dark bar with light text + bright gold, in both light and dark mode.
+     (Intermediate tokens resolve at :root, so re-pointing --ink-rgb alone is
+     not enough — the final tokens must be re-declared here too.) */
   --ink-rgb: var(--on-photo-rgb);
   --gold-rgb: 198 166 107;
-  border-bottom: 1px solid transparent;
+  --gold-light-rgb: 228 189 123;
+  --ivory: var(--on-photo);
+  --gold: rgb(198 166 107);
+  --gold-light: rgb(228 189 123);
+  --line: rgb(var(--on-photo-rgb) / 0.14);
+  --gold-line: rgb(198 166 107 / 0.55);
+  --stone: #b9b9b2;
+  border-bottom: 1px solid rgb(var(--on-photo-rgb) / 0.08);
   transition: border-color 220ms var(--ease), background 220ms var(--ease), color 220ms var(--ease);
 }
 
-/* Once scrolled it becomes a clean themed bar: dark in dark, paper in light. */
+/* The header is static across themes — always the opaque dark bar, so toggling
+   light/dark never changes the navbar. On scroll ONLY the bottom border appears:
+   no translucency and no backdrop blur, because a frosted/translucent bar
+   samples the light page content underneath and flashes a white sheen in light
+   mode on the first scroll. */
 .site-header.is-scrolled {
-  background: rgb(var(--bg-rgb) / 0.9);
-  backdrop-filter: blur(18px);
-  color: var(--ivory);
-  --ink-rgb: 243 240 232;
-  --gold-rgb: 198 166 107;
   border-bottom-color: var(--line);
-}
-
-:root[data-theme="light"] .site-header.is-scrolled {
-  --ink-rgb: 22 23 18;
-  --gold-rgb: 138 106 46;
 }
 
 .header-inner {
@@ -250,6 +258,19 @@ textarea {
   justify-content: space-between;
   height: 100%;
   gap: 1.5rem;
+}
+
+/* Logo + nav grouped on the left; actions pinned right. */
+.header-lead {
+  display: flex;
+  align-items: center;
+  gap: 2.75rem;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .wordmark {
@@ -269,29 +290,22 @@ textarea {
 .nav-desktop {
   display: none;
   align-items: center;
-  gap: 1.6rem;
+  gap: 2.6rem;
 }
 
 .nav-desktop a {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   color: rgb(var(--ink-rgb) / 0.78);
   font-size: 0.92rem;
   font-weight: 600;
+  transition: color 220ms var(--ease);
 }
 
 .nav-desktop a[aria-current="page"],
 .nav-desktop a:hover {
   color: var(--ivory);
-}
-
-.nav-desktop a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.55rem;
-  height: 1px;
-  background: var(--gold);
 }
 
 .header-cta {
@@ -381,7 +395,10 @@ textarea {
 .hero {
   position: relative;
   overflow: hidden;
-  min-height: min(44rem, calc(100svh - var(--header) - 7.5rem));
+  /* Fill exactly the space below the sticky in-flow header. Using a bare 100svh
+     adds the header's height on top, so the hero overflows the viewport and the
+     centered copy sinks ~1 header-height too low ("hanging at the bottom"). */
+  min-height: calc(100svh - var(--header));
   display: grid;
   align-items: center;
 }
@@ -389,8 +406,15 @@ textarea {
 .hero-copy {
   position: relative;
   z-index: 2;
-  max-width: min(52rem, 62vw);
-  padding: clamp(2.4rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3.2rem);
+  /* Left-anchored to the site gutter (not centred) so the copy starts at the
+     same left edge as the logo and every other section, with a capped readable
+     column width. */
+  width: min(52rem, calc(100% - var(--gutter) * 2));
+  max-width: none;
+  margin-inline: var(--gutter) auto;
+  /* Slightly more padding below than above so the centered block's text mass
+     reads a touch above the optical centre, clear of the scroll cue. */
+  padding: clamp(1.4rem, 3vw, 2.4rem) 0 clamp(3rem, 5vw, 4.25rem);
 }
 
 .hero-pill {
@@ -439,8 +463,38 @@ textarea {
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  align-items: center;
+  gap: 1.1rem;
   margin-top: 1.8rem;
+}
+
+/* Secondary action: play-circle + label (no fill). Button rule: light on hover, no movement. */
+.hero-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--on-photo);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.hero-play-ring {
+  display: inline-grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding-left: 2px;
+  border: 1px solid var(--gold-line);
+  border-radius: 50%;
+  color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.06);
+  transition: background 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
+}
+
+.hero-play:hover .hero-play-ring {
+  border-color: var(--gold);
+  background: rgb(var(--gold-rgb) / 0.16);
+  box-shadow: 0 0 22px -6px rgb(var(--gold-rgb) / 0.7);
 }
 
 .hero-visual {
@@ -1080,13 +1134,13 @@ textarea {
   }
 
   .hero {
-    min-height: calc(100svh - var(--header) - 8.25rem);
+    min-height: calc(100svh - var(--header));
   }
 
   .proof-strip {
     position: relative;
     z-index: 3;
-    margin-top: -5.75rem;
+    margin-top: 0;
     border: 0;
     background: transparent;
   }
@@ -2203,6 +2257,12 @@ textarea {
 .experience-card {
   --ink-rgb: var(--on-photo-rgb);
   --gold-rgb: 198 166 107; /* keep bright gold vivid over photos */
+  --gold-light-rgb: 228 189 123;
+  --ivory: var(--on-photo);
+  --gold: rgb(198 166 107);
+  --gold-light: rgb(228 189 123);
+  --line: rgb(var(--on-photo-rgb) / 0.14);
+  --gold-line: rgb(198 166 107 / 0.55);
   --stone: #b9b9b2;
   /* Explicit colour so inherited text (the h1, card titles) stays light in
      both themes — inheritance carries body's computed colour, not the token. */

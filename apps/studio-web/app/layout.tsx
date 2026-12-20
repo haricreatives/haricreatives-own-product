@@ -34,13 +34,13 @@ export const metadata: Metadata = {
     url: site.url,
     siteName: site.name,
     type: "website",
-    images: [{ url: "/images/hero/hero-architectural-arch.webp", width: 1760, height: 1620 }],
+    images: [{ url: "/images/hero/hero-tree-glow.webp", width: 1774, height: 887 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "HARI CREATIVES | Digital Experiences & Full-Stack Development",
     description: "Explore premium website concepts, digital experiences and full-stack development by HARI CREATIVES.",
-    images: ["/images/hero/hero-architectural-arch.webp"],
+    images: ["/images/hero/hero-tree-glow.webp"],
   },
 };
 

@@ -71,33 +71,37 @@ export function SiteHeader() {
     <>
       <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
         <div className="wrap header-inner">
-          <Link className="wordmark" href="/" aria-label="HARI CREATIVES home">
-            HARI.
-            <span>CREATIVES</span>
-          </Link>
-          <nav className="nav-desktop" aria-label="Primary">
-            {navItems.map((item) => (
-              <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <Link className="btn btn-ghost header-cta" href="/contact">
-            Start a Project
-            <span aria-hidden="true">↗</span>
-          </Link>
-          <ThemeToggle />
-          <button
-            ref={toggleRef}
-            className="menu-toggle"
-            type="button"
-            aria-expanded={open}
-            aria-controls={menuId}
-            onClick={() => setOpen((value) => !value)}
-          >
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            {open ? "✕" : "☰"}
-          </button>
+          <div className="header-lead">
+            <Link className="wordmark" href="/" aria-label="HARI CREATIVES home">
+              HARI.
+              <span>CREATIVES</span>
+            </Link>
+            <nav className="nav-desktop" aria-label="Primary">
+              {navItems.map((item) => (
+                <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined}>
+                  <span className="nav-label">{item.label}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div className="header-actions">
+            <Link className="btn btn-ghost header-cta" href="/contact">
+              Start a Project
+              <span aria-hidden="true">↗</span>
+            </Link>
+            <ThemeToggle />
+            <button
+              ref={toggleRef}
+              className="menu-toggle"
+              type="button"
+              aria-expanded={open}
+              aria-controls={menuId}
+              onClick={() => setOpen((value) => !value)}
+            >
+              <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+              {open ? "✕" : "☰"}
+            </button>
+          </div>
         </div>
       </header>
       {open ? (

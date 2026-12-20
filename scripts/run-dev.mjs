@@ -21,7 +21,8 @@ if (generate.status !== 0) {
 
 console.log("");
 console.log("Starting every app:");
-console.log("  Aurevia web     http://localhost:3000");
+console.log("  HARI CREATIVES  http://localhost:3000");
+console.log("  Aurevia web     http://localhost:3001");
 console.log("  Platform API    http://localhost:4000");
 console.log("  Aurevia media   http://localhost:4010");
 console.log("");

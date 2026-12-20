@@ -65,8 +65,8 @@ export function HeroSection() {
     <section className="hero" aria-labelledby="hero-heading" ref={rootRef}>
       <div className="hero-visual">
         <Image
-          src="/images/hero/hero-architectural-arch.webp"
-          alt="A stone architectural arch opening onto still water and a small tree in warm light."
+          src="/images/hero/hero-tree-glow.webp"
+          alt="A golden-lit tree on mossy rocks over still water, sunbeams streaming through an arch into warm light."
           fill
           priority
           sizes="100vw"
@@ -91,7 +91,12 @@ export function HeroSection() {
             Explore Experiences
             <span aria-hidden="true">→</span>
           </Link>
-          <Link className="btn btn-ghost" href="/about">
+          <Link className="hero-play" href="/about">
+            <span className="hero-play-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
             About Hari
           </Link>
         </div>

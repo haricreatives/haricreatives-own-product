@@ -141,8 +141,9 @@ export function SiteFooter() {
           <p className="footer-base-note">Homes, communities and landscapes for a more considered tomorrow.</p>
         </div>
         <p className="footer-disclosure">
-          Aurevia Estates is a fictional portfolio concept by HARI CREATIVES. The developments, settings, and notes on
-          this site are illustrative. They are not listings, offers, or verified client work.
+          Aurevia Estates is a fictional portfolio concept by{" "}
+          <a href={process.env.NEXT_PUBLIC_STUDIO_URL ?? "http://localhost:3000"}>HARI CREATIVES</a>. The developments,
+          settings, and notes on this site are illustrative. They are not listings, offers, or verified client work.
         </p>
       </div>
     </footer>

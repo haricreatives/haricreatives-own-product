@@ -14,4 +14,4 @@ process.env.DATABASE_URL =
   `postgresql://${user}:${password}@${host}:${port}/${database}`;
 
 export const apiPort = Number(process.env.AUREVIA_API_PORT ?? 4010);
-export const webOrigin = process.env.AUREVIA_WEB_ORIGIN ?? "http://localhost:3000";
+export const webOrigin = process.env.AUREVIA_WEB_ORIGIN ?? "http://localhost:3001";
