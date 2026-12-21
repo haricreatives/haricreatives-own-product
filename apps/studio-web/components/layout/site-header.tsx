@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -72,9 +73,18 @@ export function SiteHeader() {
       <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
         <div className="wrap header-inner">
           <div className="header-lead">
-            <Link className="wordmark" href="/" aria-label="HARI CREATIVES home">
-              HARI.
-              <span>CREATIVES</span>
+            <Link className="wordmark" href="/" aria-label="HARICREATIVES home">
+              <Image
+                className="wordmark-mark"
+                src="/images/brand/hc-monogram.png"
+                alt=""
+                width={44}
+                height={44}
+                priority
+              />
+              <span className="wordmark-text">
+                HARI<span>CREATIVES</span>
+              </span>
             </Link>
             <nav className="nav-desktop" aria-label="Primary">
               {navItems.map((item) => (

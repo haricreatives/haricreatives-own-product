@@ -18,6 +18,11 @@ next-env.d.ts
 .eslintcache
 .parcel-cache
 
+# Python caches (from bundled skills)
+__pycache__/
+*.pyc
+*.pyo
+
 # Env files (keep .env.example)
 .env
 .env.*

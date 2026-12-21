@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap, registerGsap, prefersReducedMotion } from "@/lib/gsap";
 
@@ -42,11 +43,22 @@ export function FounderCard() {
             <circle className="founder-ring-track" cx="60" cy="60" r="56" />
             <circle className="founder-ring-draw" cx="60" cy="60" r="56" ref={ringRef} />
           </svg>
-          <span className="founder-mono">H</span>
+          <Image
+            className="founder-mono-img"
+            src="/images/brand/hc-monogram.png"
+            alt=""
+            width={76}
+            height={76}
+          />
         </div>
-        <p className="founder-word">
-          HARI <span>CREATIVES</span>
-        </p>
+        <div className="founder-intro">
+          <p className="founder-word">
+            HARI<span>CREATIVES</span>
+          </p>
+          <p className="founder-tagline">
+            An independent studio run by Hari — thoughtful design, engineered and shipped end to end.
+          </p>
+        </div>
       </div>
 
       <ul className="founder-meta">

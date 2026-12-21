@@ -134,7 +134,7 @@ export function ContactForm({ defaultType = "" }: { defaultType?: string }) {
           </span>
         ) : null}
       </div>
-      <div className="field">
+      <div className="field field-wide">
         <label htmlFor="business">Business name</label>
         <input id="business" name="business" autoComplete="organization" value={values.business} onChange={(event) => update("business", event.target.value)} />
       </div>
@@ -162,7 +162,7 @@ export function ContactForm({ defaultType = "" }: { defaultType?: string }) {
         </select>
         {errors.budget ? <span className="error">{errors.budget}</span> : null}
       </div>
-      <div className="field">
+      <div className="field field-wide">
         <label htmlFor="details">Project description</label>
         <textarea
           id="details"

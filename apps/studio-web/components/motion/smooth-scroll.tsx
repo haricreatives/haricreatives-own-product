@@ -14,9 +14,17 @@ export function SmoothScroll() {
     registerGsap();
 
     const lenis = new Lenis({
-      duration: 1.1,
+      // Weighty, premium glide. A slightly longer duration with an expo-out ease
+      // gives the smooth "settle" luxury sites have, without feeling sluggish.
+      duration: 1.25,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      wheelMultiplier: 1,
+      // Native scrolling on touch devices feels better than synthetic inertia.
+      syncTouch: false,
+      touchMultiplier: 1.6,
+      // In-page anchor links (#section) glide instead of jumping.
+      anchors: true,
     });
 
     lenis.on("scroll", ScrollTrigger.update);

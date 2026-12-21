@@ -1,5 +1,5 @@
 export const site = {
-  name: "HARI CREATIVES",
+  name: "HARICREATIVES",
   domain: "haricreatives.tech",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://haricreatives.tech",
   tagline: "We don't just build websites. We create digital experiences.",
@@ -13,6 +13,22 @@ export const navItems = [
   { href: "/experiences", label: "Experiences" },
   { href: "/services", label: "Services" },
   { href: "/contact", label: "Contact" },
+] as const;
+
+export const footerLegal = [
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
+  { href: "/cookies", label: "Cookie Policy" },
+  { href: "/disclaimer", label: "Disclaimer" },
+] as const;
+
+// Replace "#" with real profile URLs when they go live.
+export const socials = [
+  { label: "LinkedIn", href: "#", icon: "linkedin" },
+  { label: "Instagram", href: "#", icon: "instagram" },
+  { label: "YouTube", href: "#", icon: "youtube" },
+  { label: "X", href: "#", icon: "x" },
+  { label: "Dribbble", href: "#", icon: "dribbble" },
 ] as const;
 
 export const capabilities = [

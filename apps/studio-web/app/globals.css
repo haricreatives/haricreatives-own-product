@@ -3,28 +3,30 @@
 :root {
   color-scheme: dark;
 
-  /* Brand colour channels (R G B). The whole palette flips by overriding these,
-     because every surface derives its colour (and any opacity) from them. */
-  --bg-rgb: 17 18 16;
-  --charcoal-rgb: 23 24 22;
-  --surface-rgb: 42 42 38;
-  --ink-rgb: 243 240 232;        /* primary text + hairlines */
-  --gold-rgb: 198 166 107;
-  --gold-light-rgb: 228 189 123;
+  /* HARICREATIVES brand channels (R G B) — from the official logo pack:
+     obsidian + charcoal grounds, antique/champagne gold accent, warm ivory text.
+     The whole palette flips by overriding these channels. */
+  --bg-rgb: 8 8 8;               /* obsidian black #080808 */
+  --charcoal-rgb: 23 22 20;      /* charcoal #171614 */
+  --surface-rgb: 32 30 27;       /* lifted card */
+  --ink-rgb: 246 240 224;        /* warm ivory #F6F0E0 — primary text + hairlines */
+  --gold-rgb: 207 155 54;        /* antique gold #CF9B36 */
+  --gold-light-rgb: 231 188 99;  /* champagne gold #E7BC63 */
 
   /* Fixed channels — never flip. Used for text and scrims that sit over photos. */
-  --scrim-rgb: 17 18 16;
-  --on-photo-rgb: 243 240 232;
+  --scrim-rgb: 8 8 8;
+  --on-photo-rgb: 246 240 224;
 
   --bg: rgb(var(--bg-rgb));
   --charcoal: rgb(var(--charcoal-rgb));
-  --warm: #2a2a26;
+  --warm: #171614;
   --surface: rgb(var(--surface-rgb));
   --ivory: rgb(var(--ink-rgb));          /* primary text — flips with the theme */
   --on-photo: rgb(var(--on-photo-rgb));  /* text over photographs — stays light */
   --gold: rgb(var(--gold-rgb));
   --gold-light: rgb(var(--gold-light-rgb));
-  --stone: #9a9b93;
+  --bronze: #8c6428;             /* muted bronze — secondary/deep accent */
+  --stone: #9a9789;
   /* Teal is reserved for the Aurevia (Real Estate) identity only — not a second studio accent. */
   --teal: #0e3a36;
   --teal-bright: #20b49a;
@@ -41,22 +43,22 @@
   --font-display: var(--font-playfair), Georgia, serif;
 }
 
-/* Light theme — "Nocturne Gold, Daylight". Flips the channels; the deeper
-   ink-gold keeps the accent legible on paper where bright gold would fail. */
+/* Light theme — "HARICREATIVES, Daylight". Warm-ivory paper + charcoal ink;
+   the accent deepens to muted bronze so gold stays legible on paper. */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg-rgb: 244 241 233;         /* warm paper */
-  --charcoal-rgb: 236 232 222;   /* slightly deeper band */
+  --bg-rgb: 246 240 224;         /* warm ivory paper #F6F0E0 */
+  --charcoal-rgb: 236 229 212;   /* slightly deeper band */
   --surface-rgb: 255 255 255;    /* white cards */
-  --ink-rgb: 22 23 18;           /* near-black text */
-  --gold-rgb: 138 106 46;        /* ink-gold: legible on paper */
-  --gold-light-rgb: 120 90 38;
+  --ink-rgb: 23 22 20;           /* charcoal text #171614 */
+  --gold-rgb: 140 100 40;        /* muted bronze #8C6428 — legible on paper */
+  --gold-light-rgb: 122 86 32;
 
-  --stone: #63645b;              /* darker muted — passes 4.5:1 on paper */
+  --stone: #63625b;              /* darker muted — passes 4.5:1 on paper */
   --line: rgb(var(--ink-rgb) / 0.12);
   --gold-line: rgb(var(--gold-rgb) / 0.42);
-  --elev: 0 16px 40px -24px rgb(22 23 18 / 0.22);
+  --elev: 0 16px 40px -24px rgb(23 22 20 / 0.22);
 }
 
 * {
@@ -64,7 +66,34 @@
 }
 
 html {
+  /* Native fallback (no-JS / reduced motion). When Lenis is active it adds
+     .lenis-smooth, which switches this off so JS inertia scrolling owns it. */
   scroll-behavior: smooth;
+}
+
+/* ---- Lenis smooth-scroll (premium inertia) ---- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+/* Whenever Lenis is active it owns scrolling (wheel + anchors), so switch the
+   native CSS smooth-scroll off to avoid it fighting the JS inertia. */
+html.lenis,
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
 html,
@@ -100,7 +129,7 @@ textarea {
 
 ::selection {
   background: var(--gold);
-  color: #16170f;
+  color: #080808;
 }
 
 :focus-visible {
@@ -194,7 +223,7 @@ textarea {
 
 .btn-primary {
   background: var(--gold);
-  color: #161410;
+  color: #080808;
 }
 
 .btn-primary:hover {
@@ -231,13 +260,13 @@ textarea {
      (Intermediate tokens resolve at :root, so re-pointing --ink-rgb alone is
      not enough — the final tokens must be re-declared here too.) */
   --ink-rgb: var(--on-photo-rgb);
-  --gold-rgb: 198 166 107;
-  --gold-light-rgb: 228 189 123;
+  --gold-rgb: 207 155 54;
+  --gold-light-rgb: 231 188 99;
   --ivory: var(--on-photo);
-  --gold: rgb(198 166 107);
-  --gold-light: rgb(228 189 123);
+  --gold: rgb(207 155 54);
+  --gold-light: rgb(231 188 99);
   --line: rgb(var(--on-photo-rgb) / 0.14);
-  --gold-line: rgb(198 166 107 / 0.55);
+  --gold-line: rgb(207 155 54 / 0.55);
   --stone: #b9b9b2;
   border-bottom: 1px solid rgb(var(--on-photo-rgb) / 0.08);
   transition: border-color 220ms var(--ease), background 220ms var(--ease), color 220ms var(--ease);
@@ -275,16 +304,26 @@ textarea {
 
 .wordmark {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  align-items: center;
+  gap: 0.6rem;
 }
 
-.wordmark span {
+/* The gold H monogram from the brand logo pack. */
+.wordmark-mark {
+  width: auto;
+  height: 2.6rem;
+  object-fit: contain;
+}
+
+.wordmark-text {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.15em;
+}
+
+/* "CREATIVES" picks up the gold, echoing the logo lockup. */
+.wordmark-text span {
   color: var(--gold);
-  font-size: 0.78em;
-  letter-spacing: 0.16em;
 }
 
 .nav-desktop {
@@ -605,8 +644,9 @@ textarea {
 .experience-card:hover,
 .experience-card:focus-visible {
   transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent, var(--gold)) 60%, transparent);
-  box-shadow: 0 18px 44px -24px color-mix(in srgb, var(--accent, var(--gold)) 75%, transparent);
+  /* Hover border + halo are brand gold (not the per-card accent). */
+  border-color: rgb(var(--gold-rgb) / 0.7);
+  box-shadow: 0 18px 44px -24px rgb(var(--gold-rgb) / 0.55);
 }
 
 .xp-media {
@@ -923,12 +963,20 @@ textarea {
 
 .contact-form {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.1rem;
+}
+
+/* Full-width rows: business name, the message, the submit button and status. */
+.contact-form .field-wide,
+.contact-form > button,
+.contact-form > .form-status {
+  grid-column: 1 / -1;
 }
 
 .field {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .field label {
@@ -949,8 +997,15 @@ textarea {
 }
 
 .field textarea {
-  min-height: 9rem;
+  min-height: 6.5rem;
   resize: vertical;
+}
+
+/* Form collapses to one column on narrow screens. */
+@media (max-width: 640px) {
+  .contact-form {
+    grid-template-columns: 1fr;
+  }
 }
 
 .field .error {
@@ -979,39 +1034,243 @@ textarea {
   left: -9999px;
 }
 
+/* ---- Cinematic image footer ----
+   Sits over a photographic background (Golden Tree) in BOTH themes, so it pins
+   the on-photo (light) token set the way the hero/navbar do — gold + ivory stay
+   legible on the dark imagery regardless of light/dark mode. */
 .site-footer {
-  padding: 3.5rem 0 2rem;
-  border-top: 1px solid var(--line);
-  background: #10110f;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+  border-top: 1px solid rgb(var(--gold-rgb) / 0.22);
+  --ink-rgb: var(--on-photo-rgb);
+  --gold-rgb: 207 155 54;
+  --gold-light-rgb: 231 188 99;
+  --ivory: var(--on-photo);
+  --gold: rgb(207 155 54);
+  --gold-light: rgb(231 188 99);
+  --line: rgb(var(--on-photo-rgb) / 0.14);
+  --gold-line: rgb(207 155 54 / 0.5);
+  --stone: #b7b3a6;
+  color: var(--on-photo);
 }
 
-.footer-grid {
+/* Tree glows on the right; text sits over the darker left, so the scrim is
+   weighted to the left as well as top/bottom. */
+.footer-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(180deg, rgb(6 6 6 / 0.72) 0%, rgb(6 6 6 / 0.34) 38%, rgb(6 6 6 / 0.74) 100%),
+    linear-gradient(90deg, rgb(6 6 6 / 0.9) 0%, rgb(6 6 6 / 0.62) 46%, rgb(6 6 6 / 0.2) 100%),
+    url("/images/footer/footer-bg.webp");
+  background-size: cover;
+  background-position: right center;
+}
+
+/* Portrait crop on phones; even scrim since the layout stacks. */
+@media (max-width: 640px) {
+  .footer-bg {
+    background-image:
+      linear-gradient(180deg, rgb(6 6 6 / 0.9) 0%, rgb(6 6 6 / 0.7) 45%, rgb(6 6 6 / 0.88) 100%),
+      url("/images/footer/footer-bg-mobile.webp");
+    background-position: center;
+  }
+}
+
+.footer-inner {
+  position: relative;
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0 2rem;
+}
+
+/* ---- Top: brand + three link columns ---- */
+.footer-top {
   display: grid;
-  gap: 2rem;
+  grid-template-columns: 1fr;
+  gap: 3rem 2.5rem;
+  align-items: start;
 }
 
-.footer-grid p,
-.footer-base {
-  color: var(--stone);
+.footer-logo {
+  width: clamp(13rem, 20vw, 17rem);
+  height: auto;
+  margin: 0 0 1.5rem -0.4rem;
 }
 
-.footer-links {
-  display: grid;
-  gap: 0.55rem;
+.footer-tag {
+  margin: 0;
+  max-width: 24rem;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--on-photo);
 }
 
-/* Oversized wordmark anchors the footer. */
-.footer-wordmark {
-  margin-top: 2.8rem;
+.footer-tag em {
+  display: inline-block;
+  margin-top: 0.1rem;
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 13vw, 9.5rem);
-  line-height: 0.88;
-  letter-spacing: -0.03em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(var(--ink-rgb) / 0.16);
-  text-stroke: 1px rgb(var(--ink-rgb) / 0.16);
-  user-select: none;
-  pointer-events: none;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--gold-light);
+}
+
+.footer-tag-rule {
+  display: block;
+  width: 3.2rem;
+  height: 2px;
+  margin: 1.1rem 0;
+  background: linear-gradient(90deg, var(--gold), rgb(var(--gold-rgb) / 0));
+}
+
+.footer-brand-desc {
+  margin: 0;
+  max-width: 25rem;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: rgb(var(--on-photo-rgb) / 0.68);
+}
+
+/* Link columns */
+.footer-col {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+}
+
+.footer-col-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.6rem;
+  color: var(--gold) !important;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.footer-col-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--gold-rgb) / 0.55), rgb(var(--gold-rgb) / 0));
+}
+
+.footer-col a {
+  color: rgb(var(--on-photo-rgb) / 0.82);
+  font-size: 0.98rem;
+  width: fit-content;
+  transition: color 200ms var(--ease);
+}
+
+.footer-col a:hover {
+  color: var(--gold);
+}
+
+/* Let's Build column */
+.footer-build-copy {
+  margin: 0 0 1.4rem;
+  max-width: 18rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgb(var(--on-photo-rgb) / 0.82);
+}
+
+.footer-cta-btn {
+  width: fit-content;
+}
+
+/* ---- Middle: follow + service tags ---- */
+.footer-mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem 2.5rem;
+  margin-top: clamp(3rem, 5vw, 4.25rem);
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+
+.footer-follow {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.footer-mid-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(var(--on-photo-rgb) / 0.7);
+}
+
+.footer-socials {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.footer-social {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--on-photo-rgb) / 0.16);
+  background: rgb(var(--on-photo-rgb) / 0.03);
+  color: rgb(var(--on-photo-rgb) / 0.78);
+  transition: color 200ms var(--ease), border-color 200ms var(--ease),
+    background-color 200ms var(--ease);
+}
+
+.footer-social:hover {
+  color: var(--gold);
+  border-color: rgb(var(--gold-rgb) / 0.6);
+  background: rgb(var(--gold-rgb) / 0.08);
+}
+
+.footer-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-services li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+  color: rgb(var(--on-photo-rgb) / 0.82);
+}
+
+.footer-service-ico {
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+
+/* ---- Bottom: sparkle divider + legal line ---- */
+.footer-sparkle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: clamp(2.5rem, 4vw, 3.25rem) 0 1.5rem;
+  color: var(--gold);
+}
+
+.footer-sparkle-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgb(var(--gold-rgb) / 0), rgb(var(--gold-rgb) / 0.4));
+}
+
+.footer-sparkle-line:last-child {
+  background: linear-gradient(90deg, rgb(var(--gold-rgb) / 0.4), rgb(var(--gold-rgb) / 0));
 }
 
 .footer-base {
@@ -1019,10 +1278,12 @@ textarea {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.8rem;
-  margin-top: 2.4rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--line);
   font-size: 0.9rem;
+  color: rgb(var(--on-photo-rgb) / 0.62);
+}
+
+.footer-base p {
+  margin: 0;
 }
 
 .page-hero {
@@ -1107,9 +1368,17 @@ textarea {
   .process-grid,
   .about-grid,
   .contact-grid,
-  .page-split,
-  .footer-grid {
+  .page-split {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Brand spans the top row; the three link columns sit below in a 3-up. */
+  .footer-top {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
   }
 
   .section-head.split {
@@ -1211,9 +1480,15 @@ textarea {
     background: var(--gold-line);
   }
 
-  .footer-grid {
-    grid-template-columns: 1.4fr 0.8fr 0.9fr;
+  /* Full 4-up row: brand (wide) + Explore + Legal + Let's Build. */
+  .footer-top {
+    grid-template-columns: 1.7fr 1fr 1.05fr 1.25fr;
+    gap: 3rem;
     align-items: start;
+  }
+
+  .footer-brand {
+    grid-column: auto;
   }
 
   .capability-grid {
@@ -1860,22 +2135,35 @@ textarea {
   stroke-linecap: round;
 }
 
-.founder-mono {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 2.9rem;
-  color: var(--gold);
+/* The real gold H monogram sits inside the animated ring. */
+.founder-mono-img {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+}
+
+.founder-intro {
+  display: grid;
+  gap: 0.6rem;
 }
 
 .founder-word {
   margin: 0;
   font-weight: 700;
   letter-spacing: 0.15em;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .founder-word span {
   color: var(--gold);
+}
+
+.founder-tagline {
+  margin: 0;
+  max-width: 24rem;
+  color: var(--stone);
+  font-size: 0.92rem;
+  line-height: 1.55;
 }
 
 .founder-meta {
@@ -2256,13 +2544,13 @@ textarea {
 .hero,
 .experience-card {
   --ink-rgb: var(--on-photo-rgb);
-  --gold-rgb: 198 166 107; /* keep bright gold vivid over photos */
-  --gold-light-rgb: 228 189 123;
+  --gold-rgb: 207 155 54; /* keep bright gold vivid over photos */
+  --gold-light-rgb: 231 188 99;
   --ivory: var(--on-photo);
-  --gold: rgb(198 166 107);
-  --gold-light: rgb(228 189 123);
+  --gold: rgb(207 155 54);
+  --gold-light: rgb(231 188 99);
   --line: rgb(var(--on-photo-rgb) / 0.14);
-  --gold-line: rgb(198 166 107 / 0.55);
+  --gold-line: rgb(207 155 54 / 0.55);
   --stone: #b9b9b2;
   /* Explicit colour so inherited text (the h1, card titles) stays light in
      both themes — inheritance carries body's computed colour, not the token. */
@@ -2281,10 +2569,6 @@ textarea {
   background:
     radial-gradient(circle at 50% 38%, rgb(var(--gold-rgb) / 0.16), transparent 42%),
     linear-gradient(180deg, #ffffff, #f1ede2);
-}
-
-:root[data-theme="light"] .site-footer {
-  background: #efece3;
 }
 
 :root[data-theme="light"] .capability-card:hover {

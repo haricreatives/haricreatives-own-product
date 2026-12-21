@@ -24,13 +24,13 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "HARI CREATIVES | Digital Experiences & Full-Stack Development",
-    template: "%s · HARI CREATIVES",
+    default: "HARICREATIVES | Digital Experiences & Full-Stack Development",
+    template: "%s · HARICREATIVES",
   },
-  description: "Explore premium website concepts, digital experiences and full-stack development by HARI CREATIVES.",
+  description: "Explore premium website concepts, digital experiences and full-stack development by HARICREATIVES.",
   openGraph: {
-    title: "HARI CREATIVES | Digital Experiences & Full-Stack Development",
-    description: "Explore premium website concepts, digital experiences and full-stack development by HARI CREATIVES.",
+    title: "HARICREATIVES | Digital Experiences & Full-Stack Development",
+    description: "Explore premium website concepts, digital experiences and full-stack development by HARICREATIVES.",
     url: site.url,
     siteName: site.name,
     type: "website",
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "HARI CREATIVES | Digital Experiences & Full-Stack Development",
-    description: "Explore premium website concepts, digital experiences and full-stack development by HARI CREATIVES.",
+    title: "HARICREATIVES | Digital Experiences & Full-Stack Development",
+    description: "Explore premium website concepts, digital experiences and full-stack development by HARICREATIVES.",
     images: ["/images/hero/hero-tree-glow.webp"],
   },
 };
