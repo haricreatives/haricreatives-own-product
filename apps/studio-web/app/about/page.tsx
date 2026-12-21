@@ -9,7 +9,7 @@ import { bio, caseStudies, education, founder, quickStats, skillGroups } from "@
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Hari (Manikandan Durairaj) is a full-stack developer with 3+ years building scalable web apps for US and enterprise clients, and the founder of HARICREATIVES.",
+    "Hari (Manikandan Durairaj) — full-stack developer with 3+ years of production work for US and enterprise clients, now running the independent studio HARICREATIVES.",
   alternates: { canonical: "/about" },
 };
 
@@ -21,8 +21,8 @@ export default function AboutPage() {
           <p className="eyebrow">About</p>
           <h1>Hello, I&apos;m Hari.</h1>
           <p>
-            Full-stack developer with 3+ years shipping scalable web applications for US and enterprise clients — and
-            the founder of HARICREATIVES.
+            Full-stack developer with 3+ years shipping production web applications for US and enterprise clients —
+            now running HARICREATIVES as an independent studio.
           </p>
         </div>
       </section>
@@ -106,7 +106,9 @@ export default function AboutPage() {
             <div className="section-head">
               <p className="eyebrow">Selected work</p>
               <RevealHeading as="h2" id="work-heading" text="Real platforms, real outcomes" />
-              <p className="lead">Enterprise and client projects delivered end-to-end — design through deployment.</p>
+              <p className="lead">
+                Enterprise and client projects I delivered in previous roles — design through deployment.
+              </p>
             </div>
           </Reveal>
           <div className="case-grid">

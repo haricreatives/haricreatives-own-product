@@ -124,7 +124,7 @@ export function SiteFooter() {
 
         <div className="footer-base">
           <p>© {year} HARICREATIVES. All rights reserved.</p>
-          <p>Concept demos are fictional studies, not client work.</p>
+          <p>Industry concept demos on this site are fictional studies, not client work.</p>
         </div>
       </div>
     </footer>
