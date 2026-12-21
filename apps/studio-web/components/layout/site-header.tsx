@@ -43,10 +43,9 @@ export function SiteHeader() {
         ...Array.from(panelRef.current.querySelectorAll<HTMLElement>("a, button")),
       ].filter((node): node is HTMLElement => Boolean(node));
 
-      if (focusable.length === 0) return;
-
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
       const active = document.activeElement;
 
       if (event.shiftKey && active === first) {
