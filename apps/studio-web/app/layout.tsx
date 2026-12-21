@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { Cursor } from "@/components/motion/cursor";
 import { Preloader } from "@/components/motion/preloader";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { StructuredData } from "@/components/seo/structured-data";
+import { founder } from "@/data/founder";
 import { site } from "@/data/site";
 import "./globals.css";
 
@@ -21,27 +23,77 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
 });
 
+const TITLE = "HARICREATIVES | Digital Experiences & Full-Stack Development";
+const DESCRIPTION =
+  "HARICREATIVES — an independent creative studio by Hari (Manikandan Durairaj). Premium website design, digital experiences and full-stack development for businesses worldwide.";
+const OG_IMAGE = "/images/hero/hero-tree-glow.webp";
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "HARICREATIVES | Digital Experiences & Full-Stack Development",
+    default: TITLE,
     template: "%s · HARICREATIVES",
   },
-  description: "Explore premium website concepts, digital experiences and full-stack development by HARICREATIVES.",
+  description: DESCRIPTION,
+  applicationName: site.name,
+  alternates: {
+    canonical: "/",
+  },
+  keywords: [
+    "HARICREATIVES",
+    "Hari Creatives",
+    "Manikandan Durairaj",
+    "web design studio",
+    "website development",
+    "full-stack developer",
+    "Next.js developer",
+    "React developer",
+    "digital experiences",
+    "creative studio",
+    "portfolio",
+  ],
+  authors: [{ name: founder.name, url: founder.linkedin }],
+  creator: founder.name,
+  publisher: site.name,
+  category: "technology",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "HARICREATIVES | Digital Experiences & Full-Stack Development",
-    description: "Explore premium website concepts, digital experiences and full-stack development by HARICREATIVES.",
+    title: TITLE,
+    description: DESCRIPTION,
     url: site.url,
     siteName: site.name,
     type: "website",
-    images: [{ url: "/images/hero/hero-tree-glow.webp", width: 1774, height: 887 }],
+    locale: "en_US",
+    images: [
+      {
+        url: OG_IMAGE,
+        width: 1774,
+        height: 887,
+        alt: "HARICREATIVES — digital experiences and full-stack development",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "HARICREATIVES | Digital Experiences & Full-Stack Development",
-    description: "Explore premium website concepts, digital experiences and full-stack development by HARICREATIVES.",
-    images: ["/images/hero/hero-tree-glow.webp"],
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [OG_IMAGE],
   },
+  // Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION in the environment to the token
+  // Google Search Console gives you; when unset this is simply omitted.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
@@ -56,6 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <StructuredData />
       </head>
       <body>
         <Preloader />

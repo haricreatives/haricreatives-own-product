@@ -1,10 +1,14 @@
 export const site = {
   name: "HARICREATIVES",
   domain: "haricreatives.tech",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://haricreatives.tech",
+  // www is the canonical host (the apex 308-redirects to it). Vercel's
+  // NEXT_PUBLIC_SITE_URL env var should match this; the fallback does too.
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.haricreatives.tech",
   tagline: "We don't just build websites. We create digital experiences.",
   positioning: "Independent Creative Studio",
   founder: "Hari",
+  description:
+    "HARICREATIVES is an independent creative studio by Hari (Manikandan Durairaj) — premium website design, digital experiences and full-stack development for businesses worldwide.",
 } as const;
 
 export const navItems = [
