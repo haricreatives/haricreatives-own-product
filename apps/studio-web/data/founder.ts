@@ -1,7 +1,7 @@
 export const founder = {
   name: "Manikandan Durairaj",
   alias: "Hari",
-  role: "Full-stack developer & founder of HARI CREATIVES",
+  role: "Full-stack developer & founder of HARICREATIVES",
   location: "India · Working with clients worldwide",
   email: "haridurai1234@gmail.com",
   linkedin: "https://www.linkedin.com/in/manikandan-durairaj-281b1b180/",
@@ -11,7 +11,7 @@ export const founder = {
 export const bio = [
   "I'm a results-driven full-stack developer with 3+ years designing, building and deploying scalable web applications for US-based clients and enterprise platforms.",
   "I work across the stack — React.js, Node.js, Angular.js, MongoDB, PostgreSQL and AWS — in Agile teams, owning delivery end-to-end from system design to production deployment.",
-  "I lead cross-functional teams and mentor junior developers, building secure REST APIs and high-performance interfaces. HARI CREATIVES is how I bring that craft to businesses directly — you work with me from the first conversation through launch.",
+  "I lead cross-functional teams and mentor junior developers, building secure REST APIs and high-performance interfaces. HARICREATIVES is how I bring that craft to businesses directly — you work with me from the first conversation through launch.",
 ] as const;
 
 export const quickStats = [

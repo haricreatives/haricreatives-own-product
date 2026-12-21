@@ -3,7 +3,7 @@ import { ContactForm } from "@/components/contact/contact-form";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Start a project with HARI CREATIVES. Share what you are building.",
+  description: "Start a project with HARICREATIVES. Share what you are building.",
   alternates: { canonical: "/contact" },
 };
 

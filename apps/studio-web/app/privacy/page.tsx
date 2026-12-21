@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "How HARI CREATIVES handles enquiry details submitted through this website.",
+  description: "How HARICREATIVES handles enquiry details submitted through this website.",
   alternates: { canonical: "/privacy" },
 };
 

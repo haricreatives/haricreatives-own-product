@@ -3,7 +3,7 @@ import { ExperienceGrid } from "@/components/experiences/experience-grid";
 
 export const metadata: Metadata = {
   title: "Experiences",
-  description: "Ten industry website concepts by HARI CREATIVES. Fictional studies, not client projects.",
+  description: "Ten industry website concepts by HARICREATIVES. Fictional studies, not client projects.",
   alternates: { canonical: "/experiences" },
 };
 

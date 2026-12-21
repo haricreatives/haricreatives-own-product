@@ -4,7 +4,7 @@ import { capabilities, processSteps } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Design, website development, product engineering and launch support from HARI CREATIVES.",
+  description: "Design, website development, product engineering and launch support from HARICREATIVES.",
   alternates: { canonical: "/services" },
 };
 

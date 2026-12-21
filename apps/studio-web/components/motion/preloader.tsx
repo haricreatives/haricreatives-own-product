@@ -38,7 +38,7 @@ export function Preloader() {
     <div className={`preloader${leaving ? " is-leaving" : ""}`} aria-hidden="true">
       <div className="preloader-inner">
         <p className="preloader-word">
-          HARI <span>CREATIVES</span>
+          HARI<span>CREATIVES</span>
         </p>
         <div className="preloader-bars">
           <i />

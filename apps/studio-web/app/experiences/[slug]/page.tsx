@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!experience) return { title: "Experience" };
   return {
     title: experience.name,
-    description: `${experience.description} A HARI CREATIVES concept demo.`,
+    description: `${experience.description} A HARICREATIVES concept demo.`,
     alternates: { canonical: experience.href },
   };
 }
