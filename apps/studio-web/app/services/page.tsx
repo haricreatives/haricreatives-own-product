@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Compass, Layers3, LifeBuoy, MonitorSmartphone } from "lucide-react";
 import { capabilities, processSteps } from "@/data/site";
+
+const serviceIcons = [Compass, MonitorSmartphone, Layers3, LifeBuoy];
 
 export const metadata: Metadata = {
   title: "Services",
@@ -20,12 +23,20 @@ export default function ServicesPage() {
       </section>
       <section className="section">
         <div className="wrap capability-grid">
-          {capabilities.map((item) => (
-            <article className="capability-card" key={item.title}>
-              <h2>{item.title}</h2>
-              <p>{item.body}</p>
-            </article>
-          ))}
+          {capabilities.map((item, index) => {
+            const Icon = serviceIcons[index] ?? Compass;
+            const wide = index === 0 || index === 3;
+            return (
+              <article className={`capability-card${wide ? " is-wide" : ""}`} key={item.title}>
+                <span className="capability-index" aria-hidden="true">{`0${index + 1}`}</span>
+                <span className="capability-icon" aria-hidden="true">
+                  <Icon size={22} strokeWidth={1.6} />
+                </span>
+                <h2>{item.title}</h2>
+                <p>{item.body}</p>
+              </article>
+            );
+          })}
         </div>
       </section>
       <section className="section">

@@ -933,10 +933,11 @@ textarea {
   box-shadow: 0 0 22px -6px rgb(var(--gold-rgb) / 0.7);
 }
 
-.capability-card h3,
+.capability-card :is(h2, h3),
 .process-card h3 {
   margin: 0 0 0.6rem;
   font-size: 1.2rem;
+  font-weight: 700;
 }
 
 .capability-card p,
