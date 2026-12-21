@@ -38,7 +38,7 @@ export const experiences: Experience[] = [
     shortName: "Real Estate",
     description: "Property showcases, project galleries and enquiry journeys.",
     teaser: "The live one — filtering, galleries and enquiry. Go open it.",
-    accent: "#28b89c",
+    accent: "#e7bc63",
     tile: "wide",
     image: "/images/industries/real-estate.webp",
     imageAlt: "A contemporary residence with glass walls, stone and a reflecting pool.",
