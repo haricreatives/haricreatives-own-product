@@ -990,10 +990,28 @@ textarea {
   width: 100%;
   min-height: 3rem;
   padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line);
+  /* Theme-aware so the field reads as a distinct well in BOTH themes
+     (the old near-black fill + faint border vanished on the dark card). */
+  border: 1px solid rgb(var(--ink-rgb) / 0.22);
   border-radius: 0.75rem;
-  background: #141512;
+  background: rgb(var(--ink-rgb) / 0.05);
   color: var(--ivory);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease),
+    background-color 160ms var(--ease);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgb(var(--ink-rgb) / 0.42);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: rgb(var(--gold-rgb) / 0.75);
+  box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.16);
+  background: rgb(var(--ink-rgb) / 0.07);
 }
 
 .field textarea {
@@ -1063,11 +1081,11 @@ textarea {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(180deg, rgb(6 6 6 / 0.72) 0%, rgb(6 6 6 / 0.34) 38%, rgb(6 6 6 / 0.74) 100%),
-    linear-gradient(90deg, rgb(6 6 6 / 0.9) 0%, rgb(6 6 6 / 0.62) 46%, rgb(6 6 6 / 0.2) 100%),
+    linear-gradient(180deg, rgb(6 6 6 / 0.62) 0%, rgb(6 6 6 / 0.32) 42%, rgb(6 6 6 / 0.72) 100%),
+    linear-gradient(90deg, rgb(6 6 6 / 0.84) 0%, rgb(6 6 6 / 0.5) 52%, rgb(6 6 6 / 0.28) 100%),
     url("/images/footer/footer-bg.webp");
   background-size: cover;
-  background-position: right center;
+  background-position: center 38%;
 }
 
 /* Portrait crop on phones; even scrim since the layout stacks. */
@@ -2067,12 +2085,12 @@ textarea {
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
 }
 
-/* Full-height sections so each section's animation plays as you arrive. */
+/* Content-height sections. These used to be forced to 100svh and vertically
+   centered, which left large empty bands above/below content-light sections
+   (the Process section carried ~115px of dead centering space). Now each
+   section is just its content plus consistent padding, so the rhythm is even. */
 .section--full {
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  padding-block: clamp(3.5rem, 6vw, 6rem);
 }
 
 /* Founder card (About) — monogram with a self-drawing ring + meta. */
@@ -2603,9 +2621,5 @@ textarea {
   background: linear-gradient(180deg, #ffffff, #f4f1e9);
 }
 
-/* Form fields: light inputs on the white contact card (dark hex would stay black). */
-:root[data-theme="light"] .field input,
-:root[data-theme="light"] .field select,
-:root[data-theme="light"] .field textarea {
-  background: #fbfaf6;
-}
+/* Form fields now use theme-aware tokens (rgb(var(--ink-rgb)/..)), so they
+   read as a distinct well on the white contact card without an override. */
