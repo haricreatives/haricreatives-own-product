@@ -22,13 +22,15 @@ export const footerLegal = [
   { href: "/disclaimer", label: "Disclaimer" },
 ] as const;
 
-// Replace "#" with real profile URLs when they go live.
+// Real profiles only — add more (Instagram, X, Dribbble, …) here with their
+// real URLs when those accounts exist. A "#" placeholder is a dead link.
 export const socials = [
-  { label: "LinkedIn", href: "#", icon: "linkedin" },
-  { label: "Instagram", href: "#", icon: "instagram" },
-  { label: "YouTube", href: "#", icon: "youtube" },
-  { label: "X", href: "#", icon: "x" },
-  { label: "Dribbble", href: "#", icon: "dribbble" },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/manikandan-durairaj-281b1b180/",
+    icon: "linkedin",
+  },
+  { label: "GitHub", href: "https://github.com/Manikandan-code-source", icon: "github" },
 ] as const;
 
 export const capabilities = [

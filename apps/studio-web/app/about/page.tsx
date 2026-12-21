@@ -51,8 +51,8 @@ export default function AboutPage() {
                 <Link className="btn btn-primary" href="/contact">
                   Start a Project
                 </Link>
-                <a className="btn btn-ghost" href="/hari-creatives-resume.pdf" target="_blank" rel="noopener">
-                  Download Résumé
+                <a className="btn btn-ghost" href={founder.github} target="_blank" rel="noreferrer noopener">
+                  View GitHub
                 </a>
               </div>
             </div>
