@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 // haricreatives.tech. In dev it is the local Ember server; in production set
 // EMBER_ZONE_ORIGIN to the Ember deployment's origin (no trailing slash).
 const emberOrigin = process.env.EMBER_ZONE_ORIGIN ?? "http://localhost:3002";
-const EMBER_ZONE_PATH = "/experiences/restaurant/live";
+const EMBER_ZONE_PATH = "/experiences/restaurant/ember";
 
 const nextConfig: NextConfig = {
   images: {

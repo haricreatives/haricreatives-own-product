@@ -3,7 +3,7 @@ import type { Experience } from "@/types/experience";
 const aureviaUrl = process.env.NEXT_PUBLIC_AUREVIA_WEB_URL ?? "http://localhost:3001";
 // Ember & Oak is served as a zone of THIS site (see next.config.ts rewrite),
 // so the demo link is an in-domain path, not an external URL.
-const emberUrl = "/experiences/restaurant/live";
+const emberUrl = "/experiences/restaurant/ember";
 
 export const experiences: Experience[] = [
   {

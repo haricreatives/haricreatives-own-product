@@ -7,4 +7,4 @@
  * rewrite in apps/studio-web/next.config.ts must target this same path, and the
  * hub's "Open Ember & Oak" link points here.
  */
-export const BASE_PATH = "/experiences/restaurant/live";
+export const BASE_PATH = "/experiences/restaurant/ember";
