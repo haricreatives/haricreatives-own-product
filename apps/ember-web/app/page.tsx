@@ -2,8 +2,15 @@ import Image from "next/image";
 import { ArrowRight, Flame } from "lucide-react";
 import { ReserveForm } from "@/components/reserve-form";
 import { brand, dishes, tenets } from "@/data/ember";
+import { BASE_PATH } from "../zone";
 
 const STATEMENT = "Nothing leaves the kitchen that hasn't met the flame.";
+
+// Image srcs are prefixed with the zone basePath explicitly: raw <img> tags are
+// not basePath-aware, and next/image does not add basePath to its optimizer
+// `url` param either — and the public folder is served under basePath — so both
+// kinds of image must point at BASE_PATH/images/… to resolve.
+const asset = (path: string) => `${BASE_PATH}${path}`;
 
 export default function HomePage() {
   return (
@@ -15,7 +22,7 @@ export default function HomePage() {
           <img
             className="hero-img"
             data-parallax
-            src="/images/hero-dining.jpg"
+            src={asset("/images/hero-dining.jpg")}
             alt="A warm, candlelit dining room with guests at tables and wine poured in low light."
           />
           <div className="hero-scrim" />
@@ -77,7 +84,7 @@ export default function HomePage() {
           <img
             className="statement-img"
             data-scene-img
-            src="/images/fire-statement.jpg"
+            src={asset("/images/fire-statement.jpg")}
             alt="Dark, glistening slices of fire-seared beef resting under warm light."
           />
           <div className="statement-scrim" />
@@ -118,7 +125,7 @@ export default function HomePage() {
               <article className="menu-card" key={dish.name}>
                 <div className="menu-card-media">
                   <Image
-                    src={dish.image}
+                    src={asset(dish.image)}
                     alt={dish.imageAlt}
                     fill
                     sizes="(max-width: 820px) 100vw, 34rem"
@@ -155,7 +162,7 @@ export default function HomePage() {
         <div className="wrap chef-grid">
           <div className="chef-media" data-clip data-reveal-left>
             <Image
-              src="/images/chef.jpg"
+              src={asset("/images/chef.jpg")}
               alt="A cook plating a dish beneath warm golden heat lamps at the pass."
               fill
               sizes="(max-width: 860px) 100vw, 45vw"
@@ -184,7 +191,7 @@ export default function HomePage() {
           <img
             className="room-img"
             data-parallax
-            src="/images/interior.jpg"
+            src={asset("/images/interior.jpg")}
             alt="A dark, warm dining room with pendant lights and timber tables."
           />
           <div className="room-scrim" />
