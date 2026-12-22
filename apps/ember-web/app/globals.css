@@ -1,0 +1,1368 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Ember & Oak — a fictional wood-fired restaurant concept.
+
+   The page journeys through four colour worlds as you scroll
+   (Grove → Cellar → Hearth → Slate → Grove). Every colour is a
+   semantic token; each chapter sets its palette via a .pal-*
+   class, and the fixed chrome follows the active chapter.
+   Motion comes from the photographs only (see motion.tsx).
+   ============================================================ */
+
+:root {
+  /* Non-palette tokens + the default palette (Char). Declared before the
+     .pal-* classes so that a .pal-* class on <html> (equal specificity) wins. */
+  --bg: #16100b;
+  --bg-1: #1b130d;
+  --bg-2: #221812;
+  --bg-3: #2b1f15;
+  --text: #f1e8da;
+  --muted: #b3a593;
+  --muted-dim: #8a7c6a;
+  --accent: #db8a39;
+  --accent-2: #f3b562;
+  --accent-3: #b5612a;
+  --on-accent: #1a1008;
+  --tint-rgb: 241 232 218;
+  --accent-rgb: 219 138 57;
+  --bg-rgb: 22 16 11;
+  --scrim-rgb: 10 7 4;
+  --line: rgb(241 232 218 / 0.14);
+  --line-soft: rgb(241 232 218 / 0.08);
+
+  --font-body: var(--font-sans), "Segoe UI", system-ui, sans-serif;
+  --font-head: var(--font-display), Georgia, serif;
+
+  --wrap: 78rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --section-y: clamp(4.5rem, 10vw, 9rem);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pal-ease: 0.6s ease;
+}
+
+/* ---- Palettes --------------------------------------------- */
+/* Char — warm espresso-black lit by ember. The opening + closing world.
+   (Class is still named .pal-grove so the palette observer map is unchanged.) */
+.pal-grove {
+  --bg: #16100b;
+  --bg-1: #1b130d;
+  --bg-2: #221812;
+  --bg-3: #2b1f15;
+  --text: #f1e8da;
+  --muted: #b3a593;
+  --muted-dim: #8a7c6a;
+  --accent: #db8a39;
+  --accent-2: #f3b562;
+  --accent-3: #b5612a;
+  --on-accent: #1a1008;
+  --tint-rgb: 241 232 218;
+  --accent-rgb: 219 138 57;
+  --bg-rgb: 22 16 11;
+  --scrim-rgb: 10 7 4;
+  --line: rgb(241 232 218 / 0.14);
+  --line-soft: rgb(241 232 218 / 0.08);
+}
+
+/* Cellar — deep oxblood wine, the pinned statement world. */
+.pal-cellar {
+  --bg: #1b0c0d;
+  --bg-1: #230e10;
+  --bg-2: #2f1316;
+  --bg-3: #3a181c;
+  --text: #f4e5da;
+  --muted: #cda89f;
+  --muted-dim: #9c7d75;
+  --accent: #e0a24f;
+  --accent-2: #f3cd87;
+  --accent-3: #c84b56;
+  --on-accent: #23100f;
+  --tint-rgb: 244 229 218;
+  --accent-rgb: 224 162 79;
+  --bg-rgb: 27 12 13;
+  --scrim-rgb: 15 6 7;
+  --line: rgb(244 229 218 / 0.14);
+  --line-soft: rgb(244 229 218 / 0.08);
+}
+
+.pal-hearth {
+  --bg: #f3ece0;
+  --bg-1: #ece3d4;
+  --bg-2: #ffffff;
+  --bg-3: #e4d9c6;
+  --text: #241b14;
+  --muted: #6b5f50;
+  --muted-dim: #8a7d6b;
+  --accent: #b9502f;
+  --accent-2: #9a3f1c;
+  --accent-3: #9a7b3f;
+  --on-accent: #fff6ee;
+  --tint-rgb: 36 27 20;
+  --accent-rgb: 185 80 47;
+  --bg-rgb: 243 236 224;
+  --scrim-rgb: 36 27 20;
+  --line: rgb(36 27 20 / 0.16);
+  --line-soft: rgb(36 27 20 / 0.09);
+}
+
+.pal-slate {
+  --bg: #0e141c;
+  --bg-1: #111a24;
+  --bg-2: #18222e;
+  --bg-3: #1e2a38;
+  --text: #e6ecf2;
+  --muted: #9fa9b4;
+  --muted-dim: #71808c;
+  --accent: #c47a4a;
+  --accent-2: #dd9b6b;
+  --accent-3: #7f94a8;
+  --on-accent: #17110b;
+  --tint-rgb: 230 236 242;
+  --accent-rgb: 196 122 74;
+  --bg-rgb: 14 20 28;
+  --scrim-rgb: 8 12 18;
+  --line: rgb(230 236 242 / 0.14);
+  --line-soft: rgb(230 236 242 / 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  transition: background-color var(--pal-ease);
+}
+
+/* Each chapter animates its palette as the active world changes. */
+section[class*="pal-"],
+.site-footer {
+  transition: background-color var(--pal-ease), color var(--pal-ease);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Hide reveal targets before motion runs (only when motion is enabled),
+   so there is no flash of content that then animates in. */
+.motion [data-reveal],
+.motion [data-reveal-group] > *,
+.motion [data-reveal-left],
+.motion [data-reveal-right],
+.motion [data-ignite] {
+  opacity: 0;
+}
+
+.ignite-word {
+  will-change: opacity;
+}
+
+/* ---------- Drifting chapter numbers ---------- */
+.chapter-index {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(5rem, 15vw, 12rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--tint-rgb) / 0.16);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Absolute, decorative placement in the padded chapters. */
+.story,
+.chef,
+.reserve {
+  position: relative;
+  overflow: hidden;
+}
+
+.story > .chapter-index,
+.chef > .chapter-index,
+.reserve > .chapter-index {
+  position: absolute;
+  top: clamp(1.25rem, 4vw, 3rem);
+  right: var(--gutter);
+  z-index: 0;
+}
+
+.story > .wrap,
+.chef > .wrap,
+.reserve > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Larger, brighter numbers floating over the full-bleed photo chapters. */
+.chapter-index.is-ghost {
+  position: absolute;
+  top: clamp(5rem, 11vh, 9rem);
+  right: var(--gutter);
+  z-index: 1;
+  -webkit-text-stroke: 1px rgb(var(--tint-rgb) / 0.26);
+}
+
+/* The number that opens the light menu world — inline, dark ink. */
+.chapter-index.is-ink {
+  display: block;
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  margin-bottom: 1rem;
+  -webkit-text-stroke: 1.5px rgb(var(--tint-rgb) / 0.5);
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transform: translateY(-150%);
+  transition: transform 0.2s var(--ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+/* ---------- Eyebrows ---------- */
+.eyebrow,
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.1rem;
+  color: var(--accent-2);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.section-eyebrow::before {
+  content: "";
+  width: 1.6rem;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.8;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease), color 0.25s var(--ease), filter 0.25s var(--ease);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-2), var(--accent) 60%, var(--accent-3));
+  color: var(--on-accent);
+  box-shadow: 0 10px 30px -12px rgb(var(--accent-rgb) / 0.7);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 14px 40px -12px rgb(var(--accent-rgb) / 0.8);
+}
+
+.btn-ghost {
+  border-color: var(--line);
+  color: var(--text);
+  background: rgb(var(--tint-rgb) / 0.02);
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+
+/* ============================================================
+   Header (fixed — follows the active chapter's palette)
+   ============================================================ */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 120;
+  color: var(--text);
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease),
+    backdrop-filter 0.35s var(--ease), color var(--pal-ease);
+  border-bottom: 1px solid transparent;
+}
+
+.site-header.is-scrolled {
+  background: rgb(var(--bg-rgb) / 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--line-soft);
+}
+
+.header-inner {
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding: 1rem var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.wordmark-name {
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.wordmark-sub {
+  margin-top: 0.25rem;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.header-nav {
+  display: flex;
+  gap: 2rem;
+  margin-left: auto;
+  margin-right: 1.5rem;
+}
+
+.header-nav a {
+  position: relative;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: inherit;
+  letter-spacing: 0.02em;
+  padding: 0.25rem 0;
+  transition: color 0.2s var(--ease);
+}
+
+.header-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s var(--ease);
+}
+
+.header-nav a:hover {
+  color: var(--accent-2);
+}
+
+.header-nav a:hover::after {
+  transform: scaleX(1);
+}
+
+.header-cta {
+  padding: 0.6rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.header-cta:hover {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+
+.header-burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.header-burger span {
+  display: block;
+  height: 2px;
+  width: 24px;
+  margin-inline: auto;
+  background: var(--text);
+  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+
+.header-burger[aria-expanded="true"] span:first-child {
+  transform: translateY(3.5px) rotate(45deg);
+}
+
+.header-burger[aria-expanded="true"] span:last-child {
+  transform: translateY(-3.5px) rotate(-45deg);
+}
+
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem var(--gutter) 1.5rem;
+  background: rgb(var(--bg-rgb) / 0.96);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text);
+}
+
+.mobile-menu a {
+  padding: 0.85rem 0;
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.mobile-cta {
+  margin-top: 0.75rem;
+  color: var(--accent-2) !important;
+  border-bottom: none !important;
+}
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: clamp(3rem, 7vw, 6rem);
+  overflow: hidden;
+}
+
+.hero-media,
+.statement-media,
+.room-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.hero-img,
+.statement-img,
+.room-img {
+  position: absolute;
+  left: 0;
+  top: -12.5%;
+  width: 100%;
+  height: 125%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      180deg,
+      rgb(var(--scrim-rgb) / 0.55) 0%,
+      rgb(var(--scrim-rgb) / 0.2) 30%,
+      rgb(var(--scrim-rgb) / 0.55) 68%,
+      rgb(var(--scrim-rgb) / 0.94) 100%
+    ),
+    radial-gradient(120% 90% at 20% 90%, rgb(var(--accent-rgb) / 0.16), transparent 60%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 46rem;
+}
+
+.hero-title {
+  font-size: clamp(2.9rem, 8.5vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  margin: 0.4rem 0 1.4rem;
+}
+
+.hero-lede {
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  color: var(--text);
+  opacity: 0.86;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.hero-cue {
+  position: absolute;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-cue span {
+  width: 1px;
+  height: 2.4rem;
+  background: linear-gradient(var(--accent), transparent);
+}
+
+/* ============================================================
+   Story / tenets
+   ============================================================ */
+.story {
+  padding-block: var(--section-y);
+  background: linear-gradient(180deg, var(--bg), var(--bg-1));
+}
+
+.story-statement {
+  max-width: 24ch;
+  font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+  letter-spacing: -0.02em;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.tenets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
+.tenet {
+  padding: 1.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+  background: rgb(var(--tint-rgb) / 0.015);
+}
+
+.tenet h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.6rem;
+  color: var(--accent-2);
+}
+
+.tenet p {
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+
+/* ============================================================
+   Full-bleed statement
+   ============================================================ */
+.statement {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.statement-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--scrim-rgb) / 0.86) 0%,
+    rgb(var(--scrim-rgb) / 0.5) 55%,
+    rgb(var(--scrim-rgb) / 0.7) 100%
+  );
+}
+
+.statement-content {
+  position: relative;
+  z-index: 2;
+}
+
+.statement-content p {
+  max-width: 18ch;
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 5.5vw, 4.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================
+   Menu — horizontal pinned gallery (wide + motion); a readable
+   vertical list everywhere else (mobile, short, reduced motion).
+   ============================================================ */
+.menu {
+  position: relative;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.menu-rail {
+  padding-block: var(--section-y);
+}
+
+.menu-track {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 6vw, 4.5rem);
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.menu-intro {
+  max-width: 42rem;
+}
+
+.menu-title {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  margin: 0.4rem 0 1rem;
+}
+
+.menu-sub {
+  color: var(--muted);
+  max-width: 40ch;
+}
+
+.menu-hint {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.menu-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.menu-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+}
+
+.menu-card-img {
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+
+.menu-card:hover .menu-card-img {
+  transform: scale(1.05);
+}
+
+.menu-card-no {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.4rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 246 238 / 0.65);
+  pointer-events: none;
+}
+
+.dish-note {
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.menu-card-body h3 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  margin-bottom: 0.9rem;
+}
+
+.menu-card-body p {
+  color: var(--muted);
+  font-size: 1.02rem;
+  max-width: 36ch;
+}
+
+.menu-outro {
+  max-width: 34rem;
+}
+
+.menu-outro h3 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  margin: 0.4rem 0 1.75rem;
+}
+
+/* Wide + motion: lay the track out horizontally so the gallery scrolls
+   sideways while the section is pinned (see motion.tsx). */
+@media (min-width: 820px) {
+  html.motion .menu-rail {
+    display: flex;
+    align-items: center;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  html.motion .menu-track {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: clamp(2.5rem, 4vw, 5rem);
+    width: max-content;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding-inline: clamp(2.5rem, 9vw, 11rem);
+    will-change: transform;
+  }
+
+  html.motion .menu-intro,
+  html.motion .menu-outro {
+    flex: 0 0 auto;
+    width: min(38rem, 80vw);
+    align-self: center;
+  }
+
+  html.motion .menu-hint {
+    display: inline-flex;
+  }
+
+  html.motion .menu-card {
+    flex: 0 0 auto;
+    width: min(33rem, 78vw);
+    align-content: center;
+  }
+
+  html.motion .menu-card-media {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* ============================================================
+   Chef
+   ============================================================ */
+.chef {
+  padding-block: var(--section-y);
+  background: linear-gradient(180deg, var(--bg-1), var(--bg));
+}
+
+.chef-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 4.5rem);
+}
+
+.chef-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+}
+
+.chef-img {
+  object-fit: cover;
+}
+
+.chef-copy h2 {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  margin-bottom: 1.25rem;
+}
+
+.chef-copy p {
+  color: var(--muted);
+  margin-bottom: 1rem;
+  max-width: 44ch;
+}
+
+/* ============================================================
+   The Room
+   ============================================================ */
+.room {
+  position: relative;
+  min-height: 80svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.room-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--scrim-rgb) / 0.9) 0%,
+    rgb(var(--scrim-rgb) / 0.45) 60%,
+    rgb(var(--scrim-rgb) / 0.35) 100%
+  );
+}
+
+.room-content {
+  position: relative;
+  z-index: 2;
+  max-width: 40rem;
+}
+
+.room-content h2 {
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  margin-bottom: 1.25rem;
+}
+
+.room-content p {
+  color: var(--text);
+  opacity: 0.86;
+  max-width: 42ch;
+}
+
+/* ============================================================
+   Reserve
+   ============================================================ */
+.reserve {
+  padding-block: var(--section-y);
+  background: var(--bg);
+}
+
+.reserve-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.reserve-intro h2 {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  margin-bottom: 1.1rem;
+}
+
+.reserve-intro > p {
+  color: var(--muted);
+  max-width: 40ch;
+}
+
+.reserve-hours {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.reserve-hours li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 0.95rem;
+}
+
+.reserve-hours li span:first-child {
+  color: var(--text);
+}
+
+.reserve-hours li span:last-child {
+  color: var(--muted);
+}
+
+.reserve-panel {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6);
+}
+
+.reserve-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.reserve-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.field span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--line);
+  background: rgb(var(--tint-rgb) / 0.04);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.field input::placeholder {
+  color: var(--muted-dim);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.16);
+}
+
+/* Tint the native date/time picker glyph toward the accent. */
+.field input[type="date"]::-webkit-calendar-picker-indicator,
+.field input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8) sepia(0.4) saturate(3) hue-rotate(-10deg);
+  cursor: pointer;
+}
+
+.reserve-submit {
+  justify-content: center;
+  margin-top: 0.25rem;
+}
+
+.reserve-fineprint {
+  font-size: 0.78rem;
+  color: var(--muted-dim);
+  text-align: center;
+}
+
+.reserve-done {
+  text-align: center;
+  padding: 1rem 0.5rem;
+}
+
+.reserve-done-title {
+  font-family: var(--font-head);
+  font-size: 1.8rem;
+  color: var(--accent-2);
+  margin-bottom: 0.75rem;
+}
+
+.reserve-done p {
+  color: var(--muted);
+  max-width: 34ch;
+  margin: 0 auto 1.5rem;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+.site-footer {
+  background: var(--bg);
+  border-top: 1px solid var(--line-soft);
+  padding-top: clamp(3rem, 6vw, 5rem);
+  overflow: hidden;
+}
+
+.footer-inner {
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 2.5rem;
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.footer-mark {
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  color: var(--accent-2);
+  margin-bottom: 0.75rem;
+}
+
+.footer-tag {
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+}
+
+.footer-desc {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  max-width: 30ch;
+  font-size: 0.92rem;
+}
+
+.footer-col h3 {
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  margin-bottom: 1.1rem;
+}
+
+.footer-hours,
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.footer-hours li {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.footer-hours li span:first-child {
+  color: var(--text);
+}
+
+.footer-links a {
+  color: var(--muted);
+  font-size: 0.95rem;
+  transition: color 0.2s var(--ease);
+}
+
+.footer-links a:hover {
+  color: var(--accent-2);
+}
+
+.footer-wordmark {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(3.5rem, 16vw, 13rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: transparent;
+  background: linear-gradient(180deg, rgb(var(--tint-rgb) / 0.12), rgb(var(--tint-rgb) / 0.015));
+  -webkit-background-clip: text;
+  background-clip: text;
+  padding-block: clamp(1rem, 3vw, 2.5rem);
+  user-select: none;
+}
+
+.footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.84rem;
+  color: var(--muted-dim);
+}
+
+.footer-base a {
+  color: var(--accent-2);
+}
+
+.footer-base a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 960px) {
+  .reserve-grid,
+  .chef-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chef-media {
+    aspect-ratio: 16 / 10;
+    order: -1;
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 860px) {
+  .tenets {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-nav,
+  .header-cta {
+    display: none;
+  }
+
+  .header-burger {
+    display: flex;
+  }
+
+  .mobile-menu {
+    display: flex;
+  }
+
+  .reserve-row {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+/* ============================================================
+   Cinematic layer (shown only when motion is enabled)
+   ============================================================ */
+
+/* Opening curtain — fixed to the Grove world (first chapter) so it is
+   correct at first paint, before the palette observer runs. */
+.intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(120% 90% at 50% 118%, rgb(219 138 57 / 0.26), transparent 62%),
+    linear-gradient(180deg, #120c07, #16100b);
+}
+
+.motion .intro {
+  display: flex;
+}
+
+.intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.intro-mark {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  letter-spacing: -0.02em;
+  color: #f1e8da;
+}
+
+.intro-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #f3b562;
+}
+
+.intro-rule {
+  width: min(18rem, 60vw);
+  height: 1px;
+  margin-top: 0.4rem;
+  background: linear-gradient(90deg, transparent, #db8a39, transparent);
+  transform-origin: center;
+}
+
+/* Hero split words */
+.hero-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Scroll progress */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 130;
+  height: 2px;
+  background: rgb(var(--tint-rgb) / 0.06);
+  pointer-events: none;
+}
+
+.scroll-progress-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: background var(--pal-ease);
+}
+
+/* Persistent reserve button */
+.sticky-reserve {
+  position: fixed;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vw, 2rem);
+  z-index: 115;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent) 60%, var(--accent-3));
+  color: var(--on-accent);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 16px 40px -14px rgb(var(--accent-rgb) / 0.75);
+  opacity: 0;
+  transform: translateY(140%);
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease), transform 0.5s var(--ease), filter 0.25s var(--ease),
+    background var(--pal-ease), color var(--pal-ease);
+}
+
+.sticky-reserve.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.sticky-reserve:hover {
+  filter: brightness(1.07);
+}
+
+/* Ember "burn" fill statement */
+.fill {
+  position: relative;
+  display: inline-block;
+}
+
+.fill-base {
+  color: rgb(var(--tint-rgb) / 0.22);
+}
+
+.fill-ink {
+  position: absolute;
+  inset: 0;
+  color: var(--accent-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none !important;
+  }
+  .scroll-progress {
+    display: none;
+  }
+  .fill-base {
+    color: var(--text);
+  }
+  .fill-ink {
+    display: none;
+  }
+}
