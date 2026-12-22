@@ -1,6 +1,7 @@
 import type { Experience } from "@/types/experience";
 
 const aureviaUrl = process.env.NEXT_PUBLIC_AUREVIA_WEB_URL ?? "http://localhost:3001";
+const emberUrl = process.env.NEXT_PUBLIC_EMBER_WEB_URL ?? "http://localhost:3002";
 
 export const experiences: Experience[] = [
   {
@@ -23,13 +24,15 @@ export const experiences: Experience[] = [
     name: "Restaurant & Hospitality",
     shortName: "Restaurant",
     description: "Menus, reservations and memorable dining experiences.",
-    teaser: "A menu that plays like a reel. Reservations one tap away.",
+    teaser: "Live now — a cinematic, scroll-animated menu and a reservation flow.",
     accent: "#d2735f",
     image: "/images/industries/restaurant.webp",
     imageAlt: "A plated restaurant dish with wine glasses in warm evening light.",
     icon: "/icons/restaurant.svg",
     href: "/experiences/restaurant",
-    status: "coming-soon",
+    status: "live",
+    demoName: "Ember & Oak",
+    demoUrl: emberUrl,
   },
   {
     slug: "real-estate",

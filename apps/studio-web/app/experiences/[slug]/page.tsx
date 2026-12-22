@@ -57,8 +57,9 @@ export default async function ExperienceDetailPage({ params }: PageProps) {
               <>
                 <h2>{experience.demoName}</h2>
                 <p>
-                  This real-estate experience is available as a fictional developer concept. It is not a live
-                  listings site and does not represent a commissioned client project.
+                  {experience.demoName} is a fictional developer concept — its own brand, pages and
+                  industry-specific interactions. It is a portfolio study, not a commissioned client
+                  project or a real business.
                 </p>
                 <p style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1.4rem" }}>
                   <a className="btn btn-primary" href={experience.demoUrl}>
