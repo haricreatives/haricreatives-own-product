@@ -1,10 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Flame } from "lucide-react";
 import { ReserveForm } from "@/components/reserve-form";
-import { brand, dishes, tenets } from "@/data/ember";
+import { brand, dishes, sequence, tenets } from "@/data/ember";
 import { BASE_PATH } from "../zone";
 
-const STATEMENT = "Nothing leaves the kitchen that hasn't met the flame.";
+/** Scene numbers read 01, 02 … in the order the scenes are listed. */
+const seqNo = (i: number) => String(i + 1).padStart(2, "0");
 
 // Image srcs are prefixed with the zone basePath explicitly: raw <img> tags are
 // not basePath-aware, and next/image does not add basePath to its optimizer
@@ -56,9 +58,6 @@ export default function HomePage() {
 
       {/* ---------- The Fire / tenets ---------- */}
       <section className="story pal-grove" id="story" data-pal="grove">
-        <span className="chapter-index" data-chapter aria-hidden="true">
-          01
-        </span>
         <div className="wrap">
           <p className="section-eyebrow" data-reveal>
             The Fire
@@ -77,28 +76,80 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ---------- Pinned statement scene with ember "burn" fill ---------- */}
-      <section className="statement pal-cellar" data-scene data-pal="cellar">
-        <div className="statement-media">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="statement-img"
-            data-scene-img
-            src={asset("/images/fire-statement.jpg")}
-            alt="Dark, glistening slices of fire-seared beef resting under warm light."
-          />
-          <div className="statement-scrim" />
-        </div>
-        <span className="chapter-index is-ghost" data-chapter aria-hidden="true">
-          02
-        </span>
-        <div className="statement-content wrap">
-          <p className="fill" data-scene-text>
-            <span className="fill-base">{STATEMENT}</span>
-            <span className="fill-ink" data-fill-ink aria-hidden="true">
-              {STATEMENT}
-            </span>
-          </p>
+      {/* ---------- Fire sequence: six pinned scenes, 01 → 06 ----------
+          Without motion (no JS, reduced motion, narrow or short screens) the
+          scenes are six full-bleed photos in normal flow, each with its own
+          number. <Motion/> pins the stage and wipes each scene in over the last. */}
+      <section
+        className="seq pal-cellar"
+        id="fire-sequence"
+        data-seq
+        data-pal="cellar"
+        aria-label="From fire to table, in six scenes"
+      >
+        <div className="seq-stage" data-seq-stage>
+          {sequence.map((scene, i) => (
+            <article className="seq-scene" data-seq-scene key={scene.image}>
+              <div className="seq-inner" data-seq-inner>
+                <div className="seq-media">
+                  <Image
+                    src={asset(scene.image)}
+                    alt={scene.imageAlt}
+                    fill
+                    sizes="100vw"
+                    className="seq-img"
+                    data-seq-img
+                    style={scene.focus ? { objectPosition: scene.focus } : undefined}
+                  />
+                  <div className="seq-scrim" />
+                </div>
+                <div className="seq-shade" data-seq-shade aria-hidden="true" />
+                <div className="seq-copy wrap" data-seq-copy>
+                  <p className="seq-kicker">
+                    <span className="seq-num">{seqNo(i)}</span>
+                    <span className="seq-kicker-label">{scene.kicker}</span>
+                  </p>
+                  <p className="seq-line fill">
+                    <span className="fill-base">{scene.line}</span>
+                    <span className="fill-ink" data-seq-ink aria-hidden="true">
+                      {scene.line}
+                    </span>
+                  </p>
+                  {i === sequence.length - 1 ? (
+                    // The last scene hands over to the long version of the story.
+                    <div className="seq-cta" data-seq-cta>
+                      <Link className="btn btn-primary" href="/explore">
+                        Explore more <ArrowRight size={16} aria-hidden />
+                      </Link>
+                      <span className="seq-cta-note">The six steps, told in full</span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </article>
+          ))}
+
+          {/* Pinned-mode HUD: a rolling scene number and a progress row. */}
+          <div className="seq-hud" aria-hidden="true">
+            <div className="seq-count">
+              <span className="seq-count-window">
+                <span className="seq-reel" data-seq-reel>
+                  {sequence.map((scene, i) => (
+                    <span key={scene.image}>{seqNo(i)}</span>
+                  ))}
+                </span>
+              </span>
+              <span className="seq-count-total">/ {seqNo(sequence.length - 1)}</span>
+            </div>
+            <ol className="seq-progress wrap">
+              {sequence.map((scene) => (
+                <li key={scene.image}>
+                  <span className="seq-bar" data-seq-bar />
+                  <span className="seq-bar-label">{scene.kicker}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -107,9 +158,6 @@ export default function HomePage() {
         <div className="menu-rail">
           <div className="menu-track" data-rail-track>
             <div className="menu-intro">
-              <span className="chapter-index is-ink" aria-hidden="true">
-                03
-              </span>
               <p className="section-eyebrow">From the board</p>
               <h2 className="menu-title">Signature plates</h2>
               <p className="menu-sub">
@@ -146,9 +194,14 @@ export default function HomePage() {
             <div className="menu-outro">
               <p className="section-eyebrow">The rest</p>
               <h3>And whatever the fire gives us that night.</h3>
-              <a className="btn btn-primary" href="#reserve">
-                Reserve a table
-              </a>
+              <div className="hero-actions">
+                <Link className="btn btn-primary" href="/menu">
+                  See the full menu <ArrowRight size={16} aria-hidden />
+                </Link>
+                <a className="btn btn-ghost" href="#reserve">
+                  Reserve a table
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -156,9 +209,6 @@ export default function HomePage() {
 
       {/* ---------- The hands at the fire (chef) ---------- */}
       <section className="chef pal-slate" data-pal="slate">
-        <span className="chapter-index" data-chapter aria-hidden="true">
-          04
-        </span>
         <div className="wrap chef-grid">
           <div className="chef-media" data-clip data-reveal-left>
             <Image
@@ -196,9 +246,6 @@ export default function HomePage() {
           />
           <div className="room-scrim" />
         </div>
-        <span className="chapter-index is-ghost" data-chapter aria-hidden="true">
-          05
-        </span>
         <div className="room-content wrap">
           <p className="section-eyebrow" data-reveal>
             The Room
@@ -213,9 +260,6 @@ export default function HomePage() {
 
       {/* ---------- Reserve ---------- */}
       <section className="reserve pal-grove" id="reserve" data-pal="grove">
-        <span className="chapter-index" data-chapter aria-hidden="true">
-          06
-        </span>
         <div className="wrap reserve-grid">
           <div className="reserve-intro">
             <p className="section-eyebrow" data-reveal>

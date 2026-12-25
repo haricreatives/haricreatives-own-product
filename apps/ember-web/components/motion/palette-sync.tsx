@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 const PALETTES = ["grove", "cellar", "hearth", "slate"] as const;
 const CLASSES = PALETTES.map((p) => `pal-${p}`);
@@ -14,6 +15,8 @@ const CLASSES = PALETTES.map((p) => `pal-${p}`);
  * overlaid chrome.
  */
 export function PaletteSync() {
+  // Re-observe on every route: a client navigation swaps the page's sections.
+  const pathname = usePathname();
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-pal]"));
     if (sections.length === 0) return;
@@ -44,7 +47,7 @@ export function PaletteSync() {
       observer.disconnect();
       root.classList.remove(...CLASSES);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

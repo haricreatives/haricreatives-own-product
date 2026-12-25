@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 /**
  * Persistent reservation path — the booking CTA every great restaurant site
@@ -38,8 +39,12 @@ export function StickyReserve() {
   }, []);
 
   return (
-    <a className={`sticky-reserve${visible ? " is-visible" : ""}`} href="#reserve" tabIndex={visible ? 0 : -1}>
+    <Link
+      className={`sticky-reserve${visible ? " is-visible" : ""}`}
+      href="/#reserve"
+      tabIndex={visible ? 0 : -1}
+    >
       Reserve a table
-    </a>
+    </Link>
   );
 }

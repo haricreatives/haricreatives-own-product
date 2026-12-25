@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { brand, nav } from "@/data/ember";
 
 export function SiteFooter() {
@@ -30,7 +31,7 @@ export function SiteFooter() {
             <ul className="footer-links">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href}>{item.label}</a>
+                  <Link href={item.href}>{item.label}</Link>
                 </li>
               ))}
             </ul>

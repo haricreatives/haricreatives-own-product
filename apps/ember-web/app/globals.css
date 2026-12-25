@@ -208,20 +208,7 @@ img {
   will-change: opacity;
 }
 
-/* ---------- Drifting chapter numbers ---------- */
-.chapter-index {
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: clamp(5rem, 15vw, 12rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgb(var(--tint-rgb) / 0.16);
-  pointer-events: none;
-  user-select: none;
-}
-
-/* Absolute, decorative placement in the padded chapters. */
+/* Padded chapters: content sits above any decorative layer. */
 .story,
 .chef,
 .reserve {
@@ -229,37 +216,11 @@ img {
   overflow: hidden;
 }
 
-.story > .chapter-index,
-.chef > .chapter-index,
-.reserve > .chapter-index {
-  position: absolute;
-  top: clamp(1.25rem, 4vw, 3rem);
-  right: var(--gutter);
-  z-index: 0;
-}
-
 .story > .wrap,
 .chef > .wrap,
 .reserve > .wrap {
   position: relative;
   z-index: 1;
-}
-
-/* Larger, brighter numbers floating over the full-bleed photo chapters. */
-.chapter-index.is-ghost {
-  position: absolute;
-  top: clamp(5rem, 11vh, 9rem);
-  right: var(--gutter);
-  z-index: 1;
-  -webkit-text-stroke: 1px rgb(var(--tint-rgb) / 0.26);
-}
-
-/* The number that opens the light menu world — inline, dark ink. */
-.chapter-index.is-ink {
-  display: block;
-  font-size: clamp(3.5rem, 8vw, 6rem);
-  margin-bottom: 1rem;
-  -webkit-text-stroke: 1.5px rgb(var(--tint-rgb) / 0.5);
 }
 
 .skip-link {
@@ -517,7 +478,6 @@ img {
 }
 
 .hero-media,
-.statement-media,
 .room-media {
   position: absolute;
   inset: 0;
@@ -526,7 +486,6 @@ img {
 }
 
 .hero-img,
-.statement-img,
 .room-img {
   position: absolute;
   left: 0;
@@ -639,39 +598,651 @@ img {
 }
 
 /* ============================================================
-   Full-bleed statement
+   Fire sequence — six scenes, 01 → 06.
+   Default (no JS, reduced motion, narrow or short screens): six
+   full-bleed photo scenes in normal flow, each with its own number.
+   .is-sequenced (set by <Motion/> only when motion is allowed and
+   the viewport is wide and tall): the stage pins to one screen, the
+   scenes stack, and a scrubbed timeline wipes each one in over the
+   last while the number reel rolls to the next scene.
    ============================================================ */
-.statement {
+.seq {
   position: relative;
-  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.seq-stage {
+  position: relative;
+}
+
+/* isolation: each scene is its own stacking context, so a scene's shade and
+   copy (z-index 1–2) can never paint over the scenes stacked above it. */
+.seq-scene {
+  position: relative;
+  isolation: isolate;
   display: flex;
-  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
   overflow: hidden;
   background: var(--bg);
 }
 
-.statement-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgb(var(--scrim-rgb) / 0.86) 0%,
-    rgb(var(--scrim-rgb) / 0.5) 55%,
-    rgb(var(--scrim-rgb) / 0.7) 100%
-  );
+.seq-inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
 }
 
-.statement-content {
+.seq-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.seq-img {
+  object-fit: cover;
+}
+
+.seq-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--scrim-rgb) / 0.88) 0%,
+      rgb(var(--scrim-rgb) / 0.6) 46%,
+      rgb(var(--scrim-rgb) / 0.28) 100%
+    ),
+    linear-gradient(0deg, rgb(var(--scrim-rgb) / 0.7) 0%, transparent 38%),
+    radial-gradient(ellipse 48% 58% at 100% 0%, rgb(var(--scrim-rgb) / 0.78), transparent 100%);
+}
+
+/* Darkens a scene as the next one slides over it (opacity only). */
+.seq-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(var(--scrim-rgb));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seq-copy {
+  position: relative;
+  z-index: 2;
+  padding-block: clamp(5rem, 12vh, 8rem);
+}
+
+.seq-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: clamp(1rem, 2.4vh, 1.6rem);
+}
+
+.seq-num {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 9vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--tint-rgb) / 0.5);
+}
+
+.seq-kicker-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.seq-line {
+  max-width: 18ch;
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 5.2vw, 4.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.seq-hud {
+  display: none;
+}
+
+/* ---------- Pinned mode ---------- */
+.seq.is-sequenced .seq-stage {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.seq.is-sequenced .seq-scene {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+/* Each incoming scene casts a soft edge onto the one it covers. */
+.seq.is-sequenced .seq-scene + .seq-scene {
+  box-shadow: 0 -40px 80px rgb(0 0 0 / 0.55);
+}
+
+/* The rolling HUD number replaces the per-scene numbers. */
+.seq.is-sequenced .seq-num {
+  display: none;
+}
+
+.seq.is-sequenced .seq-hud {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.seq-count {
+  position: absolute;
+  top: clamp(5rem, 12vh, 8.5rem);
+  right: var(--gutter);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.seq-count-window {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+  font-size: clamp(5rem, 13vw, 11rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgb(var(--tint-rgb) / 0.6);
+}
+
+.seq-reel {
+  display: block;
+  will-change: transform;
+}
+
+.seq-reel > span {
+  display: block;
+  height: 1em;
+}
+
+.seq-count-total {
+  padding-bottom: 0.9em;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: rgb(var(--tint-rgb) / 0.55);
+}
+
+.seq-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(1.75rem, 5vh, 3rem);
+  display: flex;
+  gap: clamp(0.6rem, 1.4vw, 1.25rem);
+  margin: 0 auto;
+  list-style: none;
+}
+
+.seq-progress li {
+  flex: 0 1 8.5rem;
+  min-width: 0;
+}
+
+.seq-bar {
+  position: relative;
+  display: block;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.seq-progress li::before {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-bottom: -2px;
+  background: rgb(var(--tint-rgb) / 0.18);
+}
+
+.seq-bar-label {
+  display: block;
+  margin-top: 0.7rem;
+  overflow: hidden;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(var(--tint-rgb) / 0.85);
+  opacity: 0.45;
+}
+
+/* Last scene: the hand-off to /explore. */
+.seq-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: clamp(1.6rem, 3.5vh, 2.4rem);
+}
+
+.seq-cta-note {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--tint-rgb) / 0.7);
+}
+
+/* ============================================================
+   /explore — the six steps, told in full.
+   Shares the home page's motion vocabulary (see <Motion/>); the
+   hero opens like a lens because there is no intro curtain here.
+   ============================================================ */
+
+/* Pre-set start states so nothing flashes before motion runs. */
+.motion [data-hero-title],
+.motion [data-hero-fade] {
+  visibility: hidden;
+}
+
+.motion .x-hero .hero-media {
+  clip-path: inset(9% 7% 9% 7% round 28px);
+}
+
+/* Taller than the home hero (it carries the chapter index): keep it clear of
+   the fixed header on short screens. */
+.x-hero {
+  padding-top: clamp(6rem, 13vh, 8.5rem);
+}
+
+.x-hero .hero-content {
+  max-width: 54rem;
+}
+
+.x-index {
+  margin-top: clamp(2rem, 5vh, 3.2rem);
+}
+
+.x-index ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.x-index a {
+  display: block;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgb(var(--tint-rgb) / 0.22);
+  transition: border-color 0.3s var(--ease);
+}
+
+.x-index a:hover,
+.x-index a:focus-visible {
+  border-color: var(--accent);
+}
+
+.x-index-no {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--accent-2);
+}
+
+.x-index-label {
+  display: block;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: rgb(var(--tint-rgb) / 0.78);
+}
+
+/* ---------- Chapters ---------- */
+.x-steps {
+  position: relative;
+}
+
+.x-step {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* The photo band is always dark-scrimmed, whatever the chapter's palette. */
+.x-step-media {
+  --text: #f4e9dc;
+  --accent: #e0a24f;
+  --accent-2: #f3c27a;
+  --tint-rgb: 244 233 220;
+  --scrim-rgb: 14 9 6;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: min(84vh, 54rem);
+  min-height: min(84svh, 54rem);
+  padding-block: clamp(6rem, 14vh, 9rem) clamp(2.5rem, 6vh, 4rem);
+  color: var(--text);
+}
+
+.x-step-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0e0906;
+}
+
+.x-step-parallax,
+.x-close-parallax {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10%;
+  height: 120%;
+}
+
+.x-step-img,
+.x-close-img {
+  object-fit: cover;
+}
+
+.x-step-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(var(--scrim-rgb) / 0.5) 0%,
+      rgb(var(--scrim-rgb) / 0.08) 32%,
+      rgb(var(--scrim-rgb) / 0.5) 68%,
+      rgb(var(--scrim-rgb) / 0.92) 100%
+    ),
+    linear-gradient(90deg, rgb(var(--scrim-rgb) / 0.55), transparent 62%),
+    radial-gradient(ellipse 54% 66% at 100% 0%, rgb(var(--scrim-rgb) / 0.88), transparent 100%);
+}
+
+.x-step-no {
+  position: absolute;
+  top: clamp(5rem, 12vh, 8rem);
+  right: var(--gutter);
+  z-index: 1;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: clamp(6rem, 17vw, 14rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgb(var(--tint-rgb) / 0.62);
+  pointer-events: none;
+  user-select: none;
+}
+
+.x-step-head {
   position: relative;
   z-index: 2;
 }
 
-.statement-content p {
-  max-width: 18ch;
+.x-step-head h2 {
+  max-width: 20ch;
+  font-size: clamp(2.2rem, 5.4vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.x-step-body {
+  padding-block: clamp(3.5rem, 8vw, 7rem) var(--section-y);
+}
+
+.x-step-lead {
+  max-width: 30ch;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
   font-family: var(--font-head);
-  font-size: clamp(2rem, 5.5vw, 4.2rem);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.6rem, 3.3vw, 2.6rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+.x-step-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.x-step-text p {
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.15vw, 1.08rem);
+  line-height: 1.75;
+}
+
+.x-step-text p + p {
+  margin-top: 1.2rem;
+}
+
+.x-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.x-note {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.x-note:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.x-note h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.15rem;
+  color: var(--accent-2);
+}
+
+.x-note p {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ---------- Chapter rail (wide screens with room in the margin) ---------- */
+.x-rail {
+  display: none;
+}
+
+@media (min-width: 1360px) and (min-height: 620px) {
+  .x-rail {
+    display: block;
+    position: fixed;
+    left: clamp(1rem, 1.6vw, 1.75rem);
+    top: 50%;
+    z-index: 90;
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease), visibility 0s linear 0.4s;
+  }
+
+  .x-rail.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s var(--ease);
+  }
+}
+
+.x-rail ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.5rem 0.4rem;
+  list-style: none;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgb(var(--bg-rgb) / 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.x-rail li {
+  position: relative;
+}
+
+.x-rail a {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.x-rail a:hover {
+  color: var(--text);
+}
+
+.x-rail a[aria-current="step"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* The label shows beside the rail on hover or keyboard focus only. */
+.x-rail-label {
+  position: absolute;
+  left: calc(100% + 0.6rem);
+  top: 50%;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(var(--bg-rgb) / 0.9);
+  border: 1px solid var(--line-soft);
+  color: var(--text);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+
+.x-rail a:hover .x-rail-label,
+.x-rail a:focus-visible .x-rail-label {
+  opacity: 1;
+}
+
+/* ---------- Close ---------- */
+.x-close {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 92vh;
+  min-height: 92svh;
+  padding-block: var(--section-y);
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.x-close-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.x-close-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--scrim-rgb) / 0.9) 0%,
+    rgb(var(--scrim-rgb) / 0.55) 55%,
+    rgb(var(--scrim-rgb) / 0.25) 100%
+  );
+}
+
+.x-close-content {
+  position: relative;
+  z-index: 2;
+}
+
+.x-close-content h2 {
+  max-width: 16ch;
+  font-size: clamp(2.4rem, 6vw, 4.8rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.x-close-note {
+  max-width: 36rem;
+  margin-top: 1.4rem;
+  color: var(--muted);
+}
+
+.x-replay {
+  display: inline-block;
+  margin-top: 1.6rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid rgb(var(--accent-rgb) / 0.5);
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: border-color 0.3s var(--ease);
+}
+
+.x-replay:hover {
+  border-color: var(--accent-2);
+}
+
+@media (max-width: 860px) {
+  .x-index ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 1rem;
+  }
+
+  .x-step-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .x-step-media {
+    min-height: 72vh;
+    min-height: 72svh;
+  }
 }
 
 /* ============================================================
@@ -1364,5 +1935,1373 @@ img {
   }
   .fill-ink {
     display: none;
+  }
+}
+
+/* ============================================================
+   Menu page (/menu) — Ember & Oak open leather-bound menu book
+   ============================================================ */
+
+.menu-book-page {
+  position: relative;
+  min-height: 100vh;
+  background: #0b0705;
+}
+
+.menu-book {
+  /* palette (from brief) */
+  --mb-bg: #0b0705;
+  --mb-brown: #1c100c;
+  --mb-leather: #2a1b15;
+  --mb-ivory: #f0e5d0;
+  --mb-gold: #b58a52;
+  --mb-amber: #d18a35;
+  --mb-copper: #80512e;
+  --mb-text2: #b9a58d;
+  --mb-stack: clamp(9px, 1vw, 16px);
+
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(4.5rem, 7vh, 6rem) clamp(1rem, 3.5vw, 3.5rem) clamp(3rem, 6vh, 4.5rem);
+  overflow: hidden;
+  background: var(--mb-bg);
+}
+
+/* darkened, blurred photographic backdrop — the live fire */
+.menu-book-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.menu-book-bg-img {
+  object-fit: cover;
+  filter: blur(30px) brightness(0.28) saturate(1.1);
+  transform: scale(1.16);
+}
+
+.menu-book::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(54% 46% at 50% 48%, rgb(209 138 53 / 0.18), transparent 72%),
+    radial-gradient(135% 125% at 50% 50%, transparent 48%, rgb(4 2 1 / 0.9));
+  animation: emberbreath 8s ease-in-out infinite;
+}
+
+@keyframes emberbreath {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.menu-book-stage {
+  position: relative;
+  z-index: 2;
+  width: min(1500px, 100%);
+}
+
+/* perspective container so the whole book can tilt toward the cursor */
+.book-frame {
+  position: relative;
+  width: 100%;
+  perspective: 2800px;
+  perspective-origin: 50% 44%;
+}
+
+/* ===================== the leather cover ===================== */
+.book-cover {
+  --mb-pad-y: clamp(18px, 2.4vw, 34px);
+  --mb-pad-x: clamp(30px, 3.4vw, 54px);
+  position: relative;
+  width: 100%;
+  padding: var(--mb-pad-y) var(--mb-pad-x);
+  border-radius: 8px 12px 12px 8px;
+  transform-style: preserve-3d;
+  background:
+    radial-gradient(130% 160% at 50% -20%, rgb(74 46 30 / 0.55), transparent 60%),
+    linear-gradient(145deg, #3c2417 0%, #2a1811 46%, #1d0f08 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(181 138 82 / 0.2),
+    inset 0 0 0 2px rgb(0 0 0 / 0.35),
+    inset 0 -4px 12px rgb(0 0 0 / 0.55),
+    0 44px 90px rgb(0 0 0 / 0.68),
+    0 16px 34px rgb(0 0 0 / 0.55);
+}
+
+/* Keep the open book on whole pixels: an even width, a whole left offset and
+   whole padding, so both pages start on a pixel and are a whole number wide.
+   Centring at an odd viewport width (or vw padding) otherwise puts the pages on
+   a fraction of a pixel, where the resting page and the turning leaf round
+   differently and the text twitches half a pixel as a turn starts or lands. */
+@supports (width: round(1px, 1px)) {
+  .menu-book {
+    padding-inline: round(clamp(1rem, 3.5vw, 3.5rem), 1px);
+  }
+  .menu-book-stage {
+    --mb-w: round(down, min(1500px, 100%), 2px);
+    width: var(--mb-w);
+    margin-inline: round(down, calc((100% - var(--mb-w)) / 2), 1px) auto;
+  }
+  .book-cover {
+    --mb-pad-y: round(clamp(18px, 2.4vw, 34px), 1px);
+    --mb-pad-x: round(clamp(30px, 3.4vw, 54px), 1px);
+  }
+}
+
+/* leather grain */
+.book-cover-grain {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23l)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* embossed gilt frame around the paper block */
+.book-cover-rule {
+  position: absolute;
+  inset: clamp(7px, 0.9vw, 14px);
+  border-radius: 6px;
+  pointer-events: none;
+  border: 1.5px solid rgb(181 138 82 / 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    inset 0 0 18px rgb(0 0 0 / 0.45),
+    0 1px 0 rgb(181 138 82 / 0.12);
+}
+
+/* ===================== the paper block ===================== */
+/* the paper block is its own camera for the page-turn, so a lifting page
+   rises toward the reader with real perspective */
+.book-block {
+  position: relative;
+  z-index: 2;
+  perspective: 2600px;
+  perspective-origin: 50% 50%;
+}
+
+/* visible page thickness along the fore-edges */
+.book-stack {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: var(--mb-stack);
+  z-index: 1;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.5);
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.6), transparent 11%, transparent 89%, rgb(0 0 0 / 0.6)),
+    repeating-linear-gradient(
+      90deg,
+      #5a4026 0 1px,
+      #2b1a0f 1px 2px,
+      #4a341f 2px 3px,
+      #22140a 3px 4px
+    );
+}
+
+/* The two stacks hold a constant number of pages between them: each turn moves
+   sheets from the right stack to the left (MenuBook sets --stack-l/--stack-r
+   from the open chapter). Scaled from the edge that touches the paper block. */
+.book-stack--l {
+  left: calc(-1 * var(--mb-stack) - 2px);
+  border-radius: 3px 0 0 3px;
+  transform-origin: right center;
+  transform: scaleX(var(--stack-l, 1));
+}
+
+.book-stack--r {
+  right: calc(-1 * var(--mb-stack) - 2px);
+  border-radius: 0 3px 3px 0;
+  transform-origin: left center;
+  transform: scaleX(var(--stack-r, 1));
+}
+
+.book-stack--l,
+.book-stack--r {
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-stack--l,
+  .book-stack--r {
+    transition: none;
+  }
+}
+
+/* ===================== the open spread ===================== */
+.book {
+  /* shared with the turning leaf, which repaints this shading on itself */
+  --mb-gutter: clamp(40px, 4vw, 72px);
+  --mb-curl: clamp(44px, 5.5vw, 90px);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.6 / 1;
+  max-height: 80vh;
+  z-index: 2;
+  transform-style: preserve-3d;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.45),
+    inset 0 0 44px rgb(0 0 0 / 0.42);
+}
+
+.book-leaf {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.book-page {
+  position: relative;
+  overflow: hidden;
+}
+
+/* left — a printed dark-paper menu page (the turning leaf's copy of a page
+   wears the same paper, so it matches the page it stands in for) */
+.book-page--left,
+.cl-page--left {
+  background:
+    radial-gradient(130% 110% at 100% 0%, rgb(60 39 26 / 0.5), transparent 55%),
+    linear-gradient(135deg, #241812 0%, #1a110c 55%, #130b07 100%);
+}
+
+.book-page--right,
+.cl-page--right {
+  background: #0c0705;
+}
+
+/* curved centre gutter */
+.book-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--mb-gutter);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 0 0 / 0.1) 10%,
+    rgb(0 0 0 / 0.68) 40%,
+    rgb(0 0 0 / 0.85) 50%,
+    rgb(0 0 0 / 0.68) 60%,
+    rgb(0 0 0 / 0.1) 90%,
+    transparent
+  );
+}
+
+.book-gutter::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  bottom: 4%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, rgb(181 138 82 / 0.28), transparent);
+}
+
+/* the inner page edges bow toward the spine (page curvature) */
+.book-curl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--mb-curl);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.book-curl--l {
+  left: calc(50% - var(--mb-curl));
+  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.3));
+}
+
+.book-curl--r {
+  right: calc(50% - var(--mb-curl));
+  background: linear-gradient(270deg, transparent, rgb(0 0 0 / 0.3));
+}
+
+/* ornate gilded corners on the paper block */
+.book-corner {
+  position: absolute;
+  width: clamp(32px, 3vw, 50px);
+  height: clamp(32px, 3vw, 50px);
+  z-index: 9;
+  pointer-events: none;
+  border: 0 solid rgb(181 138 82 / 0.6);
+}
+
+.book-corner::before {
+  content: "";
+  position: absolute;
+  width: 62%;
+  height: 62%;
+  border: 0 solid rgb(181 138 82 / 0.35);
+}
+
+.book-corner::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: radial-gradient(circle, var(--mb-gold), rgb(181 138 82 / 0.15));
+  transform: rotate(45deg);
+}
+
+.book-corner--tl {
+  top: clamp(8px, 1vw, 15px);
+  left: clamp(8px, 1vw, 15px);
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.book-corner--tl::before {
+  top: 4px;
+  left: 4px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+.book-corner--tl::after {
+  top: -4px;
+  left: -4px;
+}
+
+.book-corner--tr {
+  top: clamp(8px, 1vw, 15px);
+  right: clamp(8px, 1vw, 15px);
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+.book-corner--tr::before {
+  top: 4px;
+  right: 4px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+.book-corner--tr::after {
+  top: -4px;
+  right: -4px;
+}
+
+.book-corner--bl {
+  bottom: clamp(8px, 1vw, 15px);
+  left: clamp(8px, 1vw, 15px);
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.book-corner--bl::before {
+  bottom: 4px;
+  left: 4px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+.book-corner--bl::after {
+  bottom: -4px;
+  left: -4px;
+}
+
+.book-corner--br {
+  bottom: clamp(8px, 1vw, 15px);
+  right: clamp(8px, 1vw, 15px);
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+.book-corner--br::before {
+  bottom: 4px;
+  right: 4px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+.book-corner--br::after {
+  bottom: -4px;
+  right: -4px;
+}
+
+/* satin ribbon bookmark hanging from the spine. It sits inside .book (the
+   page-turn's 3D space) so it is depth-sorted against the turning leaf; its
+   z-index above the leaf only settles ties while the leaf lies flat. Offsets
+   reach out through the cover padding, as if it ran over the headband. */
+.book-ribbon {
+  position: absolute;
+  top: calc(-1 * var(--mb-pad-y) - 5px);
+  left: calc(50% - 11px);
+  width: 22px;
+  height: calc(100% + 2 * var(--mb-pad-y) + 46px);
+  z-index: 8;
+  pointer-events: none;
+  /* it lies ON the paper: a page hinging up at the spine slides over it
+     gradually (from its outer edge in) instead of hiding half of it at once */
+  transform: translateZ(1.5px);
+  background: linear-gradient(90deg, #3a1317, #66201f 38%, #782a26 50%, #66201f 62%, #3a1317);
+  box-shadow: 0 12px 22px rgb(0 0 0 / 0.5), inset 0 0 10px rgb(0 0 0 / 0.4);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+}
+
+.book-ribbon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 14%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--mb-gold);
+  box-shadow: 0 0 8px rgb(181 138 82 / 0.5);
+}
+
+/* ===================== chapter thumb-tabs ===================== */
+.book-tabs {
+  position: absolute;
+  top: 50%;
+  right: clamp(-2.6rem, -2.2vw, -1.2rem);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  z-index: 12;
+}
+
+.book-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.62rem 1rem 0.62rem 0.85rem;
+  border: 1px solid rgb(181 138 82 / 0.25);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, #271811, #19100a);
+  color: var(--mb-text2);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transform: translateX(-7px);
+  box-shadow: 5px 7px 16px rgb(0 0 0 / 0.42);
+  transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1), background 0.4s ease, color 0.35s ease,
+    border-color 0.4s ease;
+}
+
+.book-tab-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--mb-copper);
+  transition: color 0.35s ease;
+}
+
+.book-tab-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.book-tab:hover {
+  transform: translateX(-1px);
+  color: var(--mb-ivory);
+}
+
+.book-tab:hover .book-tab-ico {
+  color: var(--mb-amber);
+}
+
+.book-tab.is-active {
+  transform: translateX(6px);
+  background: linear-gradient(90deg, rgb(209 138 53 / 0.3), rgb(128 81 46 / 0.32));
+  border-color: rgb(181 138 82 / 0.65);
+  color: var(--mb-ivory);
+  box-shadow: 7px 9px 20px rgb(0 0 0 / 0.5), inset 0 0 18px rgb(209 138 53 / 0.12);
+}
+
+.book-tab.is-active .book-tab-ico {
+  color: var(--mb-amber);
+}
+
+.book-tab:focus-visible {
+  outline: 2px solid var(--mb-amber);
+  outline-offset: 2px;
+}
+
+/* ===================== LEFT PAGE (printed menu) ===================== */
+.page-left {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.page-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.course-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.7rem, 3vh, 3rem) clamp(1.6rem, 2.6vw, 3rem) clamp(1.3rem, 2.4vh, 2.3rem)
+    clamp(2rem, 3.4vw, 3.6rem);
+}
+
+.course-head {
+  margin-bottom: clamp(0.7rem, 1.5vh, 1.3rem);
+}
+
+.course-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+
+.course-chapter {
+  font-family: var(--font-body);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--mb-amber);
+  padding: 0.22rem 0.55rem;
+  border: 1px solid rgb(181 138 82 / 0.4);
+  border-radius: 999px;
+}
+
+.course-kicker {
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--mb-gold);
+}
+
+.course-title {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: clamp(2.1rem, 3.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--mb-ivory);
+}
+
+.course-blurb {
+  margin-top: 0.75rem;
+  max-width: 42ch;
+  font-size: clamp(0.84rem, 1vw, 0.98rem);
+  line-height: 1.55;
+  color: var(--mb-text2);
+}
+
+.course-divider {
+  display: block;
+  margin-top: 1rem;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, rgb(181 138 82 / 0.55), rgb(181 138 82 / 0.08) 70%, transparent);
+  position: relative;
+}
+
+.course-divider::after {
+  content: "✦";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  background: #1a100b;
+  padding-right: 0.5rem;
+  color: var(--mb-gold);
+  font-size: 0.6rem;
+}
+
+/* dish list with dotted menu leaders */
+.course-dishes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  overflow-y: auto;
+  margin-top: 0.4rem;
+  padding-right: 0.3rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(181 138 82 / 0.3) transparent;
+}
+
+.cdish {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 1.2vw, 1.1rem);
+  padding: clamp(0.5rem, 1vh, 0.8rem) 0.3rem;
+  border-radius: 10px;
+  cursor: default;
+  outline: none;
+  transition: background 0.35s ease, transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.cdish::before {
+  content: "";
+  position: absolute;
+  left: -0.15rem;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--mb-amber);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.cdish:hover,
+.cdish:focus-visible {
+  background: rgb(209 138 53 / 0.06);
+  transform: translateX(4px);
+}
+
+.cdish:hover::before,
+.cdish:focus-visible::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.cdish-thumb {
+  position: relative;
+  width: clamp(46px, 3.6vw, 56px);
+  height: clamp(46px, 3.6vw, 56px);
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  border: 1px solid rgb(181 138 82 / 0.35);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.45);
+}
+
+.cdish-thumb-img {
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.cdish:hover .cdish-thumb-img {
+  transform: scale(1.1);
+}
+
+.cdish-info {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.cdish-info h3 {
+  font-family: var(--font-head);
+  font-weight: 500;
+  font-size: clamp(1.02rem, 1.3vw, 1.3rem);
+  color: #e7d9bf;
+  transition: color 0.3s ease;
+}
+
+.cdish:hover .cdish-info h3 {
+  color: var(--mb-ivory);
+}
+
+.cdish-info p {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--mb-text2);
+  margin-top: 0.12rem;
+}
+
+.cdish-dots {
+  flex: 1 1 auto;
+  align-self: flex-end;
+  min-width: 1.4rem;
+  height: 1px;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px dotted rgb(181 138 82 / 0.4);
+}
+
+.cdish-price {
+  flex: none;
+  align-self: center;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  color: var(--mb-amber);
+  white-space: nowrap;
+}
+
+.page-foot {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  font-family: var(--font-head);
+  font-style: italic;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgb(185 165 141 / 0.6);
+}
+
+/* ===================== RIGHT PAGE (food feature) ===================== */
+.page-right {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.hero-layer.is-on {
+  opacity: 1;
+  animation: kenburns 11s ease-out both;
+}
+
+.hero-pic {
+  object-fit: cover;
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.hero-grad {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(10 6 4 / 0.4) 0%, transparent 24%, transparent 52%, rgb(10 6 4 / 0.9) 100%),
+    linear-gradient(90deg, rgb(10 6 4 / 0.6), transparent 24%);
+}
+
+.hero-caption {
+  position: absolute;
+  left: clamp(1.4rem, 2.4vw, 2.6rem);
+  bottom: clamp(1.8rem, 3.2vw, 3rem);
+  z-index: 3;
+  max-width: 74%;
+}
+
+.hero-feature {
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--mb-amber);
+  margin-bottom: 0.45rem;
+}
+
+.hero-caption h3 {
+  font-family: var(--font-head);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.7rem, 2.8vw, 2.6rem);
+  line-height: 1.04;
+  color: var(--mb-ivory);
+  text-shadow: 0 2px 22px rgb(0 0 0 / 0.65);
+}
+
+.hero-note {
+  margin-top: 0.4rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--mb-text2);
+}
+
+.hero-view {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--mb-ivory);
+  border: 1px solid rgb(240 229 208 / 0.6);
+  background: rgb(16 11 9 / 0.3);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.4s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.page-right:hover .hero-view {
+  opacity: 1;
+}
+
+.hero-view:hover {
+  background: rgb(209 138 53 / 0.3);
+  border-color: var(--mb-amber);
+}
+
+.hero-view:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--mb-amber);
+  outline-offset: 3px;
+}
+
+.hero-progress {
+  position: absolute;
+  right: clamp(1.4rem, 2.4vw, 2.6rem);
+  bottom: clamp(1.8rem, 3.2vw, 3rem);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.hp-num {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--mb-ivory);
+}
+
+.hp-sep {
+  color: var(--mb-text2);
+  margin: 0 0.1rem;
+}
+
+.hp-bars {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.hp-bar {
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(240 229 208 / 0.25);
+  transition: background 0.4s ease, width 0.4s ease;
+}
+
+.hp-bar.on {
+  width: 30px;
+  background: var(--mb-amber);
+}
+
+/* ===================== navigation arrows (left fore-edge) ===================== */
+.book-nav {
+  position: absolute;
+  top: 50%;
+  left: clamp(-2.6rem, -2.2vw, -1.2rem);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  z-index: 12;
+}
+
+.book-arrow {
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 999px;
+  border: 1px solid rgb(240 229 208 / 0.22);
+  background: rgb(16 11 9 / 0.6);
+  color: rgb(240 229 208 / 0.85);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.4);
+  transition: border-color 0.3s, background 0.3s, color 0.3s, opacity 0.3s;
+}
+
+.book-arrow:hover:not(:disabled) {
+  border-color: var(--mb-amber);
+  background: rgb(209 138 53 / 0.18);
+  color: #fff;
+}
+
+.book-arrow:disabled {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.book-arrow:focus-visible {
+  outline: 2px solid var(--mb-amber);
+  outline-offset: 2px;
+}
+
+/* ---- turning leaf: a physically curling page (flat-strip quad mesh) ---- */
+.curl-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 7;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.curl-leaf.curl-next {
+  left: 50%;
+}
+
+.curl-leaf.curl-prev {
+  left: 0;
+}
+
+.cl-seg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  /* CurlLeaf sets each strip's width: whole-pixel columns, 1px wider than
+     their slot (except the outer one) so neighbours overlap and no seams open */
+  width: 8%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cl-seg--next {
+  transform-origin: left center;
+}
+
+.cl-seg--prev {
+  transform-origin: right center;
+}
+
+.cl-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: linear-gradient(155deg, #22140e, #150d09);
+}
+
+.cl-back {
+  transform: rotateY(180deg);
+}
+
+.cl-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.cl-shade {
+  position: absolute;
+  inset: 0;
+  /* written per frame by CurlLeaf: a horizontal gradient blended with the
+     neighbouring strips, so the shadow runs smoothly along the curl */
+  background: transparent;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* The gutter and inner-curl shading of a page lying in the binding, painted on
+   the leaf's own copy of that page. Together with the matching paper above,
+   the leaf's first and last frames are identical to the resting page, so the
+   gutter never vanishes when a turn starts or pops back when it lands. Same
+   stops as .book-gutter (its half) and .book-curl; above page content (z<=4)
+   exactly like the real gutter. Opacity is eased by CurlLeaf while the spine
+   side of the page stands up. */
+.cl-hinge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: max(var(--mb-curl), calc(var(--mb-gutter) / 2));
+  z-index: 5;
+  pointer-events: none;
+}
+
+.cl-page--right .cl-hinge {
+  left: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.85) 0,
+      rgb(0 0 0 / 0.68) calc(var(--mb-gutter) * 0.1),
+      rgb(0 0 0 / 0.1) calc(var(--mb-gutter) * 0.4),
+      transparent calc(var(--mb-gutter) * 0.5)
+    ),
+    linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent var(--mb-curl));
+}
+
+.cl-page--left .cl-hinge {
+  right: 0;
+  background:
+    linear-gradient(
+      270deg,
+      rgb(0 0 0 / 0.85) 0,
+      rgb(0 0 0 / 0.68) calc(var(--mb-gutter) * 0.1),
+      rgb(0 0 0 / 0.1) calc(var(--mb-gutter) * 0.4),
+      transparent calc(var(--mb-gutter) * 0.5)
+    ),
+    linear-gradient(270deg, rgb(0 0 0 / 0.3), transparent var(--mb-curl));
+}
+
+/* paper thickness: a thin lit line along the sheet's free edge, shown in
+   proportion to how far that edge stands up (zero when it lies flat) */
+.cl-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--edge-w, 1.25px);
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  background: rgb(226 196 158 / 0.6);
+}
+
+.curl-next .cl-edge--front,
+.curl-prev .cl-edge--back {
+  right: 0;
+}
+
+.curl-next .cl-edge--back,
+.curl-prev .cl-edge--front {
+  left: 0;
+}
+
+/* Shadows cast by the lifted sheet on the base pages. Anchored at the spine
+   and stretched by CurlLeaf to where the sheet actually is (plus a soft
+   penumbra), with strength from its height and swing. "under" falls on the
+   page being revealed; "over" on the page about to be covered. */
+.cl-sh {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  opacity: 0;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.cl-sh--spine-left {
+  transform-origin: left center;
+  background: linear-gradient(
+    90deg,
+    rgb(10 6 4) 0%,
+    rgb(10 6 4 / 0.9) 50%,
+    rgb(10 6 4 / 0.35) 78%,
+    transparent 100%
+  );
+}
+
+.cl-sh--spine-right {
+  transform-origin: right center;
+  background: linear-gradient(
+    270deg,
+    rgb(10 6 4) 0%,
+    rgb(10 6 4 / 0.9) 50%,
+    rgb(10 6 4 / 0.35) 78%,
+    transparent 100%
+  );
+}
+
+.cl-sh--under {
+  left: 0;
+}
+
+.curl-next .cl-sh--over {
+  left: -100%;
+}
+
+.curl-prev .cl-sh--over {
+  left: 100%;
+}
+
+/* ===================== LIGHTBOX ===================== */
+.mb-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 4rem);
+  background: rgb(8 4 2 / 0.92);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.mb-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mb-lightbox-figure {
+  position: relative;
+  width: min(1100px, 100%);
+  aspect-ratio: 3 / 2;
+  max-height: 82vh;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 40px 90px rgb(0 0 0 / 0.7);
+  transform: scale(0.92);
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.mb-lightbox.is-open .mb-lightbox-figure {
+  transform: scale(1);
+}
+
+.mb-lightbox-pic {
+  object-fit: cover;
+}
+
+.mb-lightbox-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2.5rem 2rem 1.6rem;
+  background: linear-gradient(0deg, rgb(8 4 2 / 0.9), transparent);
+}
+
+.mb-lightbox-cap h3 {
+  font-family: var(--font-head);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+  color: var(--mb-ivory);
+}
+
+.mb-lightbox-cap p {
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--mb-text2);
+}
+
+.mb-lb-close {
+  position: absolute;
+  top: clamp(1rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2rem);
+  z-index: 2;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1px solid rgb(240 229 208 / 0.3);
+  background: rgb(16 11 9 / 0.6);
+  color: var(--mb-ivory);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.mb-lb-close:hover {
+  border-color: var(--mb-amber);
+  background: rgb(209 138 53 / 0.2);
+}
+
+.mb-lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  border: 1px solid rgb(240 229 208 / 0.25);
+  background: rgb(16 11 9 / 0.55);
+  color: var(--mb-ivory);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.mb-lb-nav:hover {
+  border-color: var(--mb-amber);
+  background: rgb(209 138 53 / 0.2);
+}
+
+.mb-lb-prev {
+  left: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.mb-lb-next {
+  right: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 1024px) {
+  .book {
+    aspect-ratio: 1.46 / 1;
+  }
+  .book-tab-label {
+    font-size: 0.76rem;
+  }
+}
+
+/* mobile: the book folds down to a single stacked page */
+@media (max-width: 860px) {
+  .menu-book {
+    align-items: flex-start;
+    padding: 5rem 1rem 3rem;
+  }
+
+  .book-frame {
+    display: flex;
+    flex-direction: column;
+    perspective: none;
+  }
+
+  .book-cover {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .book-cover-rule {
+    inset: 6px;
+  }
+
+  .book {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .book-leaf {
+    position: relative;
+    grid-template-columns: 1fr;
+  }
+
+  .book-gutter,
+  .book-curl,
+  .book-stack,
+  .book-nav,
+  .book-ribbon {
+    display: none;
+  }
+
+  .book-page--right {
+    order: 1;
+    aspect-ratio: 4 / 3;
+  }
+
+  .book-page--left {
+    order: 2;
+  }
+
+  .page-left {
+    position: relative;
+  }
+
+  .course-content {
+    position: relative;
+    inset: auto;
+    padding: 1.3rem 1.2rem 1.6rem;
+  }
+
+  .course-dishes {
+    overflow: visible;
+  }
+
+  .page-foot {
+    display: none;
+  }
+
+  /* chapter tabs become a scrolling pill bar above the book */
+  .book-tabs {
+    position: static;
+    transform: none;
+    order: -1;
+    flex-direction: row;
+    right: auto;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+    scrollbar-width: none;
+  }
+  .book-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .book-tab {
+    flex: none;
+    transform: none;
+    border: 1px solid rgb(181 138 82 / 0.25);
+    border-radius: 999px;
+    padding: 0.5rem 0.85rem;
+    box-shadow: none;
+  }
+  .book-tab.is-active {
+    transform: none;
+  }
+
+  .cdish {
+    background: rgb(255 255 255 / 0.02);
+    border: 1px solid rgb(181 138 82 / 0.12);
+    padding: 0.7rem;
+    margin-bottom: 0.1rem;
+  }
+  .cdish:hover {
+    transform: none;
+  }
+  .cdish-dots {
+    display: none;
+  }
+
+  .hero-caption {
+    max-width: 80%;
+  }
+  .hero-view {
+    opacity: 1;
+    width: 56px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-layer.is-on {
+    animation: none;
+  }
+  .menu-book::before {
+    animation: none;
+    opacity: 0.85;
+  }
+  .book-tab,
+  .cdish,
+  .cdish-thumb-img {
+    transition: none;
+  }
+  .mb-lightbox,
+  .mb-lightbox-figure {
+    transition: opacity 0.2s ease, visibility 0.2s ease;
   }
 }

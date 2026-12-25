@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { INTRO_MS } from "@/components/motion/motion";
 import { brand } from "@/data/ember";
@@ -13,8 +14,11 @@ import { brand } from "@/data/ember";
  */
 export function Intro() {
   const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   useEffect(() => {
+    if (!isHome) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = ref.current;
     if (!el) return;
@@ -29,7 +33,9 @@ export function Intro() {
     }, el);
 
     return () => ctx.revert();
-  }, []);
+  }, [isHome]);
+
+  if (!isHome) return null;
 
   return (
     <div className="intro" ref={ref} aria-hidden="true">
