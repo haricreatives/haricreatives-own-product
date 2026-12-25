@@ -41,9 +41,9 @@ export default function HomePage() {
             {brand.intro}
           </p>
           <div className="hero-actions" data-hero-fade>
-            <a className="btn btn-primary" href="#reserve">
+            <Link className="btn btn-primary" href="/room">
               Reserve a table
-            </a>
+            </Link>
             <a className="btn btn-ghost" href="#menu">
               See the menu <ArrowRight size={16} aria-hidden />
             </a>
@@ -198,9 +198,9 @@ export default function HomePage() {
                 <Link className="btn btn-primary" href="/menu">
                   See the full menu <ArrowRight size={16} aria-hidden />
                 </Link>
-                <a className="btn btn-ghost" href="#reserve">
+                <Link className="btn btn-ghost" href="/room">
                   Reserve a table
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -250,11 +250,16 @@ export default function HomePage() {
           <p className="section-eyebrow" data-reveal>
             The Room
           </p>
-          <h2 data-split>Low light, long tables, the smell of oak smoke.</h2>
+          <h2 data-split>Low light, warm timber, the smell of oak smoke.</h2>
           <p data-reveal>
             The room is built around the fire — warm timber, soft light and enough space between
             tables to talk. Come as two or bring the whole table; the fire doesn&apos;t mind.
           </p>
+          <div className="hero-actions" data-reveal>
+            <Link className="btn btn-primary" href="/room">
+              See the room from above
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -267,8 +272,8 @@ export default function HomePage() {
             </p>
             <h2 data-split>Pull up a chair by the fire.</h2>
             <p data-reveal>
-              Tell us when and for how many. This is a concept demo, so nothing is actually booked —
-              it&apos;s here to show the flow.
+              Tell us when and for how many, then look down on the room and choose your table. This is
+              a concept demo, so nothing is actually booked.
             </p>
             <ul className="reserve-hours" data-reveal>
               {brand.hours.map((row) => (

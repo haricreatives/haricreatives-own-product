@@ -1,0 +1,819 @@
+/* ============================================================
+   The Room — reserve a table by looking down from the roof.
+   The picture is the canvas; everything here stays quiet and
+   sits at the edges, in the same warm black as the scene.
+   ============================================================ */
+
+.hall-page {
+  background: #050302;
+  color: var(--text);
+}
+
+.hall {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hall-poster,
+.hall-canvas,
+.hall-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hall-poster {
+  object-fit: cover;
+  filter: blur(18px) brightness(0.45);
+  transform: scale(1.06);
+}
+
+.hall-canvas {
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.hall.is-intro .hall-canvas,
+.hall.is-ready .hall-canvas {
+  opacity: 1;
+}
+
+/* Lets the header and the dock read over the picture. */
+.hall-shade {
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(5 3 2 / 0.82), rgb(5 3 2 / 0) 7.5rem),
+    linear-gradient(to top, rgb(5 3 2 / 0.86), rgb(5 3 2 / 0) 15rem);
+}
+
+/* ---------- Title: large over the opening shot, then a label ---------- */
+.hall-title {
+  position: absolute;
+  z-index: 2;
+  top: 5.4rem;
+  left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 1.5s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.6s ease;
+}
+
+.hall.is-loading .hall-title,
+.hall.is-intro .hall-title {
+  transform: translateY(calc(100svh - 21rem)) scale(4.1);
+}
+
+.hall.is-close .hall-title {
+  opacity: 0;
+}
+
+.hall-loading {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  bottom: 9.4rem;
+  display: grid;
+  gap: 0.6rem;
+  width: 13rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.hall-bar {
+  height: 2px;
+  background: rgb(var(--tint-rgb) / 0.16);
+}
+
+.hall-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent-2);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+
+.hall-skip {
+  position: absolute;
+  z-index: 5;
+  right: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  top: 5rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid rgb(var(--tint-rgb) / 0.22);
+  border-radius: 999px;
+  background: rgb(5 3 2 / 0.5);
+  color: var(--text);
+  font: 500 0.86rem var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.hall-skip:hover {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+
+/* ---------- Tables ---------- */
+.hall-spots {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.hall.is-ready .hall-spots {
+  opacity: 1;
+}
+
+.hall.is-close .hall-spots {
+  opacity: 0;
+  transition-duration: 0.15s;
+}
+
+.hall-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.hall-spot button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hall.is-loading .hall-spot button,
+.hall.is-intro .hall-spot button,
+.hall.is-close .hall-spot button {
+  pointer-events: none;
+}
+
+.hall-spot-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent-2);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.25s ease, transform 0.45s var(--ease);
+}
+
+.hall-spot button:hover .hall-spot-ring,
+.hall-spot button:focus-visible .hall-spot-ring {
+  opacity: 0.85;
+  transform: scale(1);
+}
+
+.hall-spot button:focus-visible .hall-spot-ring {
+  opacity: 1;
+  border-width: 3px;
+}
+
+.hall-spot.is-taken .hall-spot-ring {
+  border-color: rgb(var(--tint-rgb) / 0.45);
+}
+
+.hall-spot-no {
+  font: 600 1.05rem/1 var(--font-head);
+  color: #fff3df;
+  text-shadow: 0 0 2px rgb(20 9 3 / 0.9), 0 1px 6px rgb(20 9 3 / 0.9);
+}
+
+.hall-spot.is-taken .hall-spot-no,
+.hall-spot.is-mine .hall-spot-no {
+  display: none;
+}
+
+.hall-spot-tag {
+  position: absolute;
+  top: calc(100% - 0.4rem);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  background: rgb(12 7 4 / 0.9);
+  color: var(--muted);
+  font-size: 0.82rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.2s ease, transform 0.3s var(--ease);
+  pointer-events: none;
+}
+
+.hall-spot-tag strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hall-spot-tag em {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line);
+  color: var(--accent-2);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.hall-spot.is-taken .hall-spot-tag em {
+  color: var(--muted);
+}
+
+.hall-spot button:hover .hall-spot-tag,
+.hall-spot button:focus-visible .hall-spot-tag {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* the lower row would push its label under the dock */
+.hall-spot:nth-child(n + 5):nth-child(-n + 7) .hall-spot-tag {
+  top: auto;
+  bottom: calc(100% - 0.4rem);
+}
+
+/* ---------- Dock: day, time, guests ---------- */
+.hall-dock {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding: 0 var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  transition: transform 0.7s var(--ease), opacity 0.4s ease;
+}
+
+.hall.is-close .hall-dock {
+  opacity: 0;
+  transform: translateY(40%);
+}
+
+.hall-dock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.4rem;
+}
+
+.hall-status {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.hall-status strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hall-link {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent-2);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--accent-rgb) / 0.55);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.hall-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.hall-mine {
+  flex: none;
+  font-size: 0.92rem;
+}
+
+.hall-dock-row {
+  display: flex;
+  align-items: stretch;
+  gap: 1.25rem;
+  min-height: 4.1rem;
+  padding: 0.5rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: rgb(14 9 6 / 0.86);
+}
+
+.hall-dock-row fieldset {
+  display: flex;
+  gap: 0.15rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.hall-dock-row fieldset::-webkit-scrollbar {
+  display: none;
+}
+
+.hall-dock-row legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hall-days {
+  flex: 1 1 0;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.2rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.2rem), transparent);
+}
+
+.hall-times {
+  flex: none;
+  padding-left: 1.25rem !important;
+  border-left: 1px solid var(--line-soft) !important;
+}
+
+.hall-day,
+.hall-time {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+}
+
+.hall-day input,
+.hall-time input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.hall-day > span,
+.hall-time > span {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.2rem;
+  height: 100%;
+  min-width: 3.1rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 9px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hall-time > span {
+  min-width: 3.9rem;
+}
+
+.hall-day small,
+.hall-time small {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.hall-day small {
+  order: -1;
+}
+
+.hall-day input:not(:disabled):hover + span,
+.hall-time input:hover + span {
+  background: rgb(var(--tint-rgb) / 0.08);
+}
+
+.hall-day input:checked + span,
+.hall-time input:checked + span {
+  background: var(--accent-2);
+  color: var(--on-accent);
+}
+
+.hall-day input:checked + span small,
+.hall-time input:checked + span small {
+  color: rgb(26 16 8 / 0.82);
+}
+
+.hall-day input:focus-visible + span,
+.hall-time input:focus-visible + span {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+
+.hall-day:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.hall-day input:disabled + span {
+  color: rgb(var(--tint-rgb) / 0.32);
+  text-decoration: line-through;
+}
+
+.hall-day input:disabled + span small {
+  color: inherit;
+}
+
+.hall-party {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--line-soft);
+  font-weight: 600;
+}
+
+.hall-party span {
+  min-width: 4.6rem;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.hall-party button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.hall-party button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+
+.hall-party button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.hall-party.is-compact {
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- The chosen table ---------- */
+.hall-panel {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  right: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  width: min(24rem, calc(100% - 2 * var(--gutter)));
+  padding: 1.5rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: rgb(14 9 6 / 0.9);
+  transform: translateY(-50%);
+  animation: hall-panel 0.8s var(--ease) 0.55s backwards;
+}
+
+@keyframes hall-panel {
+  from {
+    opacity: 0;
+    transform: translate(2.5rem, -50%);
+  }
+}
+
+.hall-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  margin: -0.6rem 0 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 0.88rem var(--font-body);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.hall-back:hover {
+  color: var(--accent-2);
+}
+
+.hall-panel h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.hall-place {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.hall-facts {
+  margin: 1.2rem 0;
+  border-block: 1px solid var(--line-soft);
+}
+
+.hall-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.4rem;
+}
+
+.hall-facts > div + div {
+  border-top: 1px solid var(--line-soft);
+}
+
+.hall-facts dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.hall-facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.hall-hint {
+  margin: -0.4rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.hall-submit {
+  justify-content: center;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.hall-demo {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.hall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.4rem;
+  margin-top: 1.3rem;
+}
+
+.hall-actions .hall-link {
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+
+.hall-panel .field > span {
+  font-size: 0.9rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------- Medium: the dock takes two rows ---------- */
+@media (max-width: 1120px) {
+  .hall-dock-row {
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .hall-days {
+    flex: 1 1 100%;
+  }
+
+  .hall-times {
+    flex: 1 1 0;
+    padding-left: 0 !important;
+    border-left: 0 !important;
+  }
+
+  .hall-day > span,
+  .hall-time > span {
+    min-height: 3rem;
+  }
+
+  .hall-party {
+    padding-left: 0.75rem;
+  }
+}
+
+/* ---------- Phones and narrow windows: a sheet from the bottom ---------- */
+@media (max-width: 899px) {
+  .hall-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 66svh;
+    overflow-y: auto;
+    padding: 1rem var(--gutter) max(1.1rem, env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+    transform: none;
+    animation-name: hall-sheet;
+  }
+
+  @keyframes hall-sheet {
+    from {
+      opacity: 0;
+      transform: translateY(3rem);
+    }
+  }
+
+  .hall-panel h2 {
+    font-size: 1.7rem;
+  }
+
+  .hall-facts {
+    margin: 0.8rem 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .hall.is-ready .hall-title {
+    opacity: 0;
+  }
+
+  .hall-dock {
+    padding-inline: 0.6rem;
+  }
+
+  .hall-dock-top {
+    padding-inline: 0.5rem;
+  }
+
+  .hall-status,
+  .hall-mine {
+    font-size: 0.84rem;
+  }
+
+  .hall.is-loading .hall-title,
+  .hall.is-intro .hall-title {
+    transform: translateY(calc(100svh - 21.5rem)) scale(2.7);
+  }
+
+  .hall-loading {
+    bottom: 12.4rem;
+  }
+
+  /* the table sheet has its own guest control */
+  .hall-dock .hall-party {
+    display: none;
+  }
+
+  .hall-spot-no {
+    font-size: 0.9rem;
+  }
+
+  .hall-spot-tag {
+    display: none;
+  }
+}
+
+/* ---------- No 3D: the same tables as a plain list ---------- */
+.hall.is-flat {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  height: auto;
+  min-height: 100svh;
+  padding-top: 5.4rem;
+}
+
+.hall.is-flat .hall-canvas {
+  display: none;
+}
+
+.hall.is-flat .hall-poster {
+  filter: brightness(0.4);
+  transform: none;
+}
+
+.hall.is-flat .hall-title {
+  position: relative;
+  top: 0;
+  left: 0;
+  margin-inline: auto;
+  font-size: 2.6rem;
+  opacity: 1;
+}
+
+.hall.is-flat :is(.hall-title, .hall-spots) {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--wrap) - 2 * var(--gutter));
+}
+
+.hall.is-flat .hall-spots {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.6rem;
+  margin-inline: auto;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hall.is-flat .hall-spot {
+  position: static;
+}
+
+.hall.is-flat .hall-spot button {
+  min-height: 4rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgb(14 9 6 / 0.86);
+}
+
+.hall.is-flat .hall-spot button:hover,
+.hall.is-flat .hall-spot button:focus-visible {
+  border-color: var(--accent-2);
+}
+
+.hall.is-flat :is(.hall-spot-ring, .hall-spot-no) {
+  display: none;
+}
+
+.hall.is-flat .hall-spot-tag {
+  position: static;
+  display: grid;
+  grid-template: "name state" "place place" / 1fr auto;
+  gap: 0.2rem 0.75rem;
+  width: 100%;
+  background: none;
+  text-align: left;
+  opacity: 1;
+  transform: none;
+}
+
+.hall.is-flat .hall-spot-tag span {
+  grid-area: place;
+}
+
+.hall.is-flat .hall-spot-tag em {
+  grid-area: state;
+  padding: 0;
+  border: 0;
+}
+
+.hall.is-flat .hall-dock {
+  position: relative;
+  width: 100%;
+}
+
+.hall.is-flat .hall-panel {
+  position: fixed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall *,
+  .hall {
+    animation: none !important;
+    transition: none !important;
+  }
+}

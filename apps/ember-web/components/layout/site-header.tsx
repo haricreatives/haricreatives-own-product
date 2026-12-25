@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { brand, nav } from "@/data/ember";
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // On The Room itself the reserve button would only point at this page.
+  const reserving = usePathname() === "/room";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -38,9 +41,11 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Link className="header-cta" href="/#reserve">
-          Reserve a table
-        </Link>
+        {reserving ? null : (
+          <Link className="header-cta" href="/room">
+            Reserve a table
+          </Link>
+        )}
 
         <button
           type="button"
@@ -61,9 +66,11 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <Link className="mobile-cta" href="/#reserve" onClick={() => setOpen(false)}>
-            Reserve a table
-          </Link>
+          {reserving ? null : (
+            <Link className="mobile-cta" href="/room" onClick={() => setOpen(false)}>
+              Reserve a table
+            </Link>
+          )}
         </div>
       ) : null}
     </header>

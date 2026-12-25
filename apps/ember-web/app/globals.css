@@ -1548,7 +1548,7 @@ img {
 
 .reserve-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 0.85rem;
 }
 
@@ -1590,11 +1590,9 @@ img {
   box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.16);
 }
 
-/* Tint the native date/time picker glyph toward the accent. */
-.field input[type="date"]::-webkit-calendar-picker-indicator,
-.field input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.8) sepia(0.4) saturate(3) hue-rotate(-10deg);
-  cursor: pointer;
+.field select option {
+  background: var(--bg-2);
+  color: var(--text);
 }
 
 .reserve-submit {
@@ -1606,24 +1604,6 @@ img {
   font-size: 0.78rem;
   color: var(--muted-dim);
   text-align: center;
-}
-
-.reserve-done {
-  text-align: center;
-  padding: 1rem 0.5rem;
-}
-
-.reserve-done-title {
-  font-family: var(--font-head);
-  font-size: 1.8rem;
-  color: var(--accent-2);
-  margin-bottom: 0.75rem;
-}
-
-.reserve-done p {
-  color: var(--muted);
-  max-width: 34ch;
-  margin: 0 auto 1.5rem;
 }
 
 /* ============================================================
@@ -1784,10 +1764,6 @@ img {
 
   .mobile-menu {
     display: flex;
-  }
-
-  .reserve-row {
-    grid-template-columns: 1fr;
   }
 
   .footer-top {

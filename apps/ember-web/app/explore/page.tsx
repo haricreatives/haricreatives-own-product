@@ -171,11 +171,11 @@ export default function ExplorePage() {
           </p>
           <h2 data-split>The fire will be lit before you arrive.</h2>
           <p className="x-close-note" data-reveal>
-            Ember &amp; Oak is a fictional study, so there is no real table to book. The reservation
-            flow on the home page shows how it would work.
+            Ember &amp; Oak is a fictional study, so there is no real table to book. You can
+            still look down on the room and choose one, to see how it would work.
           </p>
           <div className="hero-actions" data-reveal>
-            <Link className="btn btn-primary" href="/#reserve">
+            <Link className="btn btn-primary" href="/room">
               Reserve a table
             </Link>
             <Link className="btn btn-ghost" href="/menu">

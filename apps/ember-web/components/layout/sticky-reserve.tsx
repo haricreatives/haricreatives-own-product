@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 /**
  * Persistent reservation path — the booking CTA every great restaurant site
@@ -11,8 +12,11 @@ import Link from "next/link";
  */
 export function StickyReserve() {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
 
+  // Re-observe on every route: a client navigation swaps the page's sections.
   useEffect(() => {
+    setVisible(false);
     const hero = document.querySelector(".hero");
     const reserve = document.querySelector("#reserve");
     const footer = document.querySelector(".site-footer");
@@ -36,12 +40,15 @@ export function StickyReserve() {
 
     watched.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
+
+  // The Room is where this button leads, so it has nothing to offer there.
+  if (pathname === "/room") return null;
 
   return (
     <Link
       className={`sticky-reserve${visible ? " is-visible" : ""}`}
-      href="/#reserve"
+      href="/room"
       tabIndex={visible ? 0 : -1}
     >
       Reserve a table
