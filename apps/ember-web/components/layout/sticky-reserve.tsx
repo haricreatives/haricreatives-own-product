@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
  * Persistent reservation path — the booking CTA every great restaurant site
  * keeps one tap away. Appears once the hero is scrolled past and hides again
  * over the reservation section and footer, so it never covers its own target.
+ * A full-screen stage marked [data-quiet-cta] keeps it away for as long.
  * Discrete show/hide driven by one IntersectionObserver (no per-frame work).
  */
 export function StickyReserve() {
@@ -17,10 +18,10 @@ export function StickyReserve() {
   // Re-observe on every route: a client navigation swaps the page's sections.
   useEffect(() => {
     setVisible(false);
-    const hero = document.querySelector(".hero");
+    const heroes = Array.from(document.querySelectorAll(".hero, [data-quiet-cta]"));
     const reserve = document.querySelector("#reserve");
     const footer = document.querySelector(".site-footer");
-    const watched = [hero, reserve, footer].filter(Boolean) as Element[];
+    const watched = [...heroes, reserve, footer].filter(Boolean) as Element[];
     if (watched.length === 0) return;
 
     // Track which of hero / reserve / footer are currently on screen.
@@ -31,7 +32,7 @@ export function StickyReserve() {
           if (entry.isIntersecting) onScreen.add(entry.target);
           else onScreen.delete(entry.target);
         }
-        const heroVisible = hero ? onScreen.has(hero) : false;
+        const heroVisible = heroes.some((hero) => onScreen.has(hero));
         const targetVisible = (reserve ? onScreen.has(reserve) : false) || (footer ? onScreen.has(footer) : false);
         setVisible(!heroVisible && !targetVisible);
       },

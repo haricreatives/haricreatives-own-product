@@ -1,0 +1,653 @@
+/* ============================================================
+   Who We Are — a dark kitchen the visitor lights by hand.
+
+   Written first as a plain illustrated article, which is what
+   reduced motion and browsers without WebGL get. The dark stage
+   is layered on top under `.motion .hands:not(.is-plain)`.
+   ============================================================ */
+
+.hands {
+  position: relative;
+  background: #000;
+  color: var(--text);
+}
+
+.hands-stage {
+  display: none;
+}
+
+.hands-steps,
+.hands-rail ol,
+.hands-remarks,
+.rules-list,
+.truth-photos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- The article ---------- */
+.hands-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+}
+
+.hands-step:first-child {
+  padding-top: 8rem;
+}
+
+.hands-anchor {
+  position: absolute;
+  top: 0;
+  scroll-margin-top: 4rem;
+}
+
+.hands-figure {
+  order: 2;
+  margin: 0;
+}
+
+.hands-figure img {
+  width: 100%;
+  height: min(78svh, 42rem);
+  object-fit: cover;
+}
+
+.hands-copy h1 {
+  font-size: clamp(3.2rem, 6.2vw, 5.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+
+.hands-copy h2 {
+  max-width: 13ch;
+  font-size: clamp(2.1rem, 3.75vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.hands-copy > p {
+  max-width: 25rem;
+  margin-top: clamp(1rem, 2.4vh, 1.6rem);
+  color: rgb(var(--tint-rgb) / 0.82);
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.hands-copy > .hands-alt {
+  display: none;
+}
+
+.hands-remarks {
+  margin-top: 1.4rem;
+  font-family: var(--font-head);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--accent-2);
+}
+
+.hands-remarks li + li {
+  margin-top: 0.4rem;
+}
+
+/* ---------- The dark stage ---------- */
+.motion .hands:not(.is-plain) {
+  .hands-stage {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .hands-canvas,
+  .hands-notes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hands-steps {
+    position: relative;
+    margin-top: -100vh;
+    margin-top: -100svh;
+    pointer-events: none;
+  }
+
+  .hands-step {
+    display: block;
+    height: 160vh;
+    height: 160svh;
+    padding-block: 0;
+  }
+
+  .hands-step:last-child {
+    height: 215vh;
+    height: 215svh;
+  }
+
+  /* Following a link on the rail lands with the words settled and the light up. */
+  .hands-anchor {
+    top: 30svh;
+    scroll-margin-top: 0;
+  }
+
+  .hands-step:last-child .hands-anchor {
+    top: 105svh;
+  }
+
+  .hands-figure {
+    display: none;
+  }
+
+  .hands-copy {
+    position: sticky;
+    top: 27svh;
+    width: fit-content;
+  }
+
+  .hands-copy > * {
+    pointer-events: auto;
+  }
+
+  /* Reaches the end of the stage, so the last words leave together with it. */
+  .hands-step:last-child .hands-copy {
+    min-height: 73svh;
+  }
+
+  .hands-copy h1 {
+    font-size: clamp(3.4rem, 9.4vw, 8.4rem);
+  }
+
+  /* The opening words sit in the bottom corner. */
+  .hands-step:first-child .hands-copy {
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100vh;
+    height: 100svh;
+    padding-bottom: clamp(5.5rem, 13vh, 7.5rem);
+  }
+
+  /* Read out, but not shown: the notes on the stage are the same words. */
+  .hands-remarks,
+  .hands-copy > .hands-alt {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The kitchen runs right up behind the header. */
+body:has(.hands[data-covered]) .site-header {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0)) no-repeat;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+}
+
+/* A remark sits beside the thing it is about, with a short lead line. */
+.hands-note {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.hands-note::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0.7rem;
+  width: 2.4rem;
+  height: 1px;
+  background: var(--accent-2);
+}
+
+.hands-note > span {
+  position: absolute;
+  left: 3.7rem;
+  width: max-content;
+  max-width: 12.5rem;
+  transform: translateY(-50%);
+  font-family: var(--font-head);
+  font-style: italic;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.25;
+  color: #fff3df;
+  text-wrap: balance;
+  text-shadow: 0 0 1.2rem rgb(0 0 0 / 0.9), 0 0 0.35rem rgb(0 0 0 / 0.75);
+}
+
+.hands-note[data-side="left"]::before {
+  left: auto;
+  right: 0.7rem;
+}
+
+.hands-note[data-side="left"] > span {
+  left: auto;
+  right: 3.7rem;
+  text-align: right;
+}
+
+/* ---------- The hours ---------- */
+.hands-dock,
+.hands-hint {
+  position: absolute;
+  z-index: 2;
+  left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  right: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  bottom: clamp(1rem, 3vh, 1.75rem);
+  transition: opacity 0.6s ease, visibility 0s;
+}
+
+.hands-dock {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+}
+
+.hands[data-at="start"] .hands-dock,
+.hands:not([data-at="start"]) .hands-hint {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+
+.hands-hint {
+  color: rgb(var(--tint-rgb) / 0.8);
+  font-size: 0.95rem;
+}
+
+.hands-hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .hands-hint-mouse {
+    display: none;
+  }
+
+  .hands-hint-touch {
+    display: inline;
+  }
+}
+
+.hands-clock {
+  flex: none;
+  width: 6.4rem;
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.hands-rail {
+  position: relative;
+  flex: 1;
+  height: 2.75rem;
+  margin-inline: 1.4rem;
+}
+
+.hands-rail-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.9rem;
+  height: 1px;
+  background: rgb(var(--tint-rgb) / 0.28);
+}
+
+.hands-rail-mark {
+  position: absolute;
+  left: -0.3rem;
+  top: calc(-0.3rem + 0.5px);
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+
+.hands-rail li {
+  position: absolute;
+  top: 0;
+}
+
+.hands-rail a {
+  position: absolute;
+  left: -1.9rem;
+  width: 3.8rem;
+  height: 2.75rem;
+  color: rgb(var(--tint-rgb) / 0.72);
+  font-size: clamp(0.74rem, 0.95vw, 0.82rem);
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+.hands-rail a::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.65rem;
+  width: 1px;
+  height: 0.5rem;
+  background: currentColor;
+}
+
+.hands-rail a span {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.hands-rail a:hover,
+.hands-rail a[aria-current="step"] {
+  color: var(--accent-2);
+}
+
+.hands-switch {
+  flex: none;
+  width: 8.2rem;
+  min-height: 2.75rem;
+  border: 1px solid rgb(var(--tint-rgb) / 0.35);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  color: var(--text);
+  font: 600 0.88rem/1 var(--font-body);
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.hands-switch:hover {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+/* At the table the lights are up already. */
+.hands[data-at="end"] .hands-switch {
+  visibility: hidden;
+}
+
+/* ---------- House rules ---------- */
+.rules {
+  background: var(--bg);
+  color: var(--text);
+  padding-block: var(--section-y);
+}
+
+.rules-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.rules h2 {
+  padding-top: 1.7rem;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  line-height: 1.2;
+}
+
+.rule {
+  border-bottom: 1px solid var(--line);
+}
+
+.rule h3 {
+  font-size: clamp(1.75rem, 4.4vw, 3.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.rule button {
+  display: block;
+  width: 100%;
+  padding: clamp(1rem, 1.8vw, 1.5rem) 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--tint-rgb) / 0.62);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+
+.rule button:hover,
+.rule.is-open button {
+  color: var(--text);
+}
+
+.rule-reason {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.45s var(--ease), opacity 0.3s ease;
+}
+
+.rule-reason p {
+  max-width: 36rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+}
+
+.rule.is-open .rule-reason {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.rule.is-open .rule-reason p {
+  padding-bottom: clamp(1.4rem, 2.6vw, 2.2rem);
+}
+
+/* ---------- Who we really are ---------- */
+.truth {
+  background: var(--bg);
+  color: var(--text);
+  padding-block: var(--section-y);
+}
+
+.truth h2 {
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.truth-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.truth-lead {
+  max-width: 24ch;
+  font-family: var(--font-head);
+  font-size: clamp(1.5rem, 2.9vw, 2.4rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.truth-body p {
+  max-width: 34rem;
+  color: var(--muted);
+}
+
+.truth-body p + p {
+  margin-top: 1rem;
+}
+
+.truth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+/* One justified row: every photo keeps its own shape and the heights match. */
+.truth-photos {
+  display: flex;
+  gap: clamp(0.5rem, 1vw, 0.9rem);
+  margin-top: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.truth-photos li {
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.truth-photos a {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  transition: color 0.25s ease;
+}
+
+.truth-photos a:hover {
+  color: var(--accent-2);
+}
+
+.truth-photos img {
+  width: 100%;
+  height: auto;
+}
+
+.truth-photos span {
+  display: block;
+  margin-top: 0.6rem;
+}
+
+/* ---------- Phones and upright tablets: photo above, words below ----------
+   The same condition is STACKED in hands-stage.tsx. */
+@media (max-width: 819px), (max-aspect-ratio: 1/1) {
+  .hands-step {
+    grid-template-columns: 1fr;
+  }
+
+  .hands-figure {
+    order: 0;
+  }
+
+  .hands-figure img {
+    height: min(62svh, 34rem);
+  }
+
+  .motion .hands:not(.is-plain) {
+    .hands-copy {
+      top: 55svh;
+      padding-bottom: 5rem;
+    }
+
+    .hands-step:first-child .hands-copy {
+      padding-bottom: 6.5rem;
+    }
+
+    .hands-step:last-child .hands-copy {
+      min-height: 45svh;
+    }
+  }
+
+  .hands-copy h2 {
+    max-width: 15ch;
+    font-size: clamp(1.7rem, 7.6vw, 3.4rem);
+  }
+
+  .hands-copy > p {
+    max-width: 32rem;
+    margin-top: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .rules-inner,
+  .truth-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .rules-inner {
+    gap: 0.5rem;
+  }
+
+  .rules h2 {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 819px) {
+  .hands-note > span {
+    left: 2.3rem;
+    max-width: 8.6rem;
+    font-size: 0.98rem;
+  }
+
+  .hands-note::before {
+    left: 0.4rem;
+    width: 1.5rem;
+  }
+
+  .hands-note[data-side="left"]::before {
+    right: 0.4rem;
+  }
+
+  .hands-note[data-side="left"] > span {
+    right: 2.3rem;
+  }
+
+  /* Seven labels do not fit, so the clock carries the hours. The marks are too
+     close together for a fingertip, so here the line only shows progress. */
+  .hands-rail {
+    pointer-events: none;
+  }
+
+  .hands-rail a span {
+    display: none;
+  }
+
+  .hands-rail a {
+    left: -1.1rem;
+    width: 2.2rem;
+  }
+
+  .hands-rail {
+    margin-inline: 0;
+  }
+
+  .hands-clock {
+    width: 5rem;
+    font-size: 1.1rem;
+  }
+
+  .hands-switch {
+    width: 6.6rem;
+    font-size: 0.82rem;
+  }
+
+  .truth-photos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem 0.6rem;
+  }
+
+  .truth-photos img {
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+
+  .truth-photos span {
+    overflow-wrap: anywhere;
+  }
+}

@@ -21,11 +21,13 @@ export const brand = {
 
 // Absolute hrefs so the header works across pages. next/link applies the zone
 // basePath automatically; "/#story" lands on the home page and scrolls there,
-// "/menu" is the full menu page and "/room" is where tables are reserved.
+// "/menu" is the full menu page, "/room" is where tables are reserved and
+// "/who-we-are" introduces the kitchen.
 export const nav = [
   { href: "/#story", label: "The Fire" },
   { href: "/menu", label: "Menu" },
   { href: "/room", label: "The Room" },
+  { href: "/who-we-are", label: "Who We Are" },
 ] as const;
 
 export type Dish = {
