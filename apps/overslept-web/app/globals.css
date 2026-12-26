@@ -1,0 +1,387 @@
+@import "tailwindcss";
+@import "./stage.css";
+@import "./hero.css";
+@import "./sleep.css";
+@import "./counter.css";
+@import "./say.css";
+@import "./opening.css";
+
+/*
+ * Overslept: a bed in the daytime. Pyjama blue, butter, jam and flour; brown
+ * only ever comes from something baked. One stripe, as on the blanket.
+ */
+:root {
+  --sheet: #7ba4fb;
+  --sky: #bcd2ff;
+  --butter: #ffd95a;
+  --jam: #cf2049;
+  --jam-deep: #a81437;
+  --flour: #fdfdff;
+  --berry: #1b1f5b;
+  --stripe: max(38px, min(5.2vw, 78px), 3.4vw);
+  --side: clamp(1.25rem, 4.5vw, 6rem);
+  --gap: clamp(4.5rem, 10vw, 9rem);
+  --dough-type: var(--font-dough), "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+
+html {
+  /* Grows on a big screen, and never drops below what the visitor has set. */
+  font-size: clamp(100%, 62.5% + 0.5vw, 190%);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--flour);
+  color: var(--berry);
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--jam);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.h2 {
+  font-family: var(--dough-type);
+  font-size: clamp(2.5rem, 6.4vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.h3 {
+  font-family: var(--dough-type);
+  font-size: 1.5rem;
+  line-height: 1.12;
+}
+
+.skip {
+  position: absolute;
+  z-index: 50;
+  left: 1rem;
+  top: -5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--berry);
+  color: #fff;
+  border-radius: 0.5rem;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+/* Buttons change colour under the pointer; they never move. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.6rem 1.6rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    border-color 0.18s;
+}
+.btn-small {
+  min-height: 2.75rem;
+  padding: 0.35rem 1.25rem;
+  font-size: 1rem;
+}
+.btn-jam {
+  background: var(--jam);
+  color: #fff;
+}
+.btn-jam:hover {
+  background: var(--jam-deep);
+}
+.btn-berry {
+  background: var(--berry);
+  color: #fff;
+}
+.btn-berry:hover {
+  background: #343a96;
+}
+.btn-line {
+  border-color: var(--berry);
+  background: #fff;
+}
+.btn-line:hover {
+  background: var(--berry);
+  color: #fff;
+}
+.btn:disabled {
+  background: transparent;
+  border-color: currentColor;
+  color: color-mix(in srgb, var(--berry) 72%, transparent);
+  cursor: not-allowed;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.fields {
+  display: grid;
+  gap: 1rem;
+}
+.field label,
+.field legend {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+.field input:not([type="range"], [type="radio"]),
+.field select {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--berry);
+  border-radius: 0.9rem;
+  background-color: #fff;
+  color: var(--berry);
+  font-size: max(1rem, 16px);
+}
+.field select {
+  appearance: none;
+  padding-right: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231b1f5b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.8rem;
+}
+.field [aria-invalid="true"] {
+  border-color: var(--jam);
+}
+.help,
+.error {
+  margin-top: 0.35rem;
+  font-size: 1rem;
+}
+.error {
+  color: var(--jam-deep);
+  font-weight: 600;
+}
+
+/* The dough picture lies over the real text and fades in once it is kneaded. */
+.dough-layer,
+.dough-layer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dough-layer {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.is-dough > .dough-layer {
+  opacity: 1;
+}
+
+.site-header {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: clamp(0.5rem, 1.6vh, 1.25rem) var(--side);
+  font-weight: 600;
+}
+.site-header ul {
+  display: flex;
+  gap: clamp(1rem, 2.4vw, 2.75rem);
+}
+.site-header a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.site-header a:hover,
+.site-footer a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  padding: var(--gap) var(--side) 2.5rem;
+  color: var(--berry);
+  background: repeating-linear-gradient(90deg, #f6f9ff 0 var(--stripe), var(--sky) 0 calc(var(--stripe) * 2));
+}
+.site-footer > :not(.footer-moon, .cord) {
+  position: relative;
+}
+/* The same stripes with the light off. */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(11 14 51 / 0.55), transparent 55%),
+    repeating-linear-gradient(90deg, #2c3383 0 var(--stripe), #20266c 0 calc(var(--stripe) * 2));
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.site-footer.is-dark::before {
+  opacity: 1;
+}
+/* Then your eyes get used to it, and there is the moon. */
+.footer-moon {
+  position: absolute;
+  top: -8%;
+  left: 34%;
+  display: grid;
+  grid-template: repeat(3, 1fr) / 1fr 1fr;
+  gap: 1.6rem;
+  width: min(46vw, 78vh);
+  aspect-ratio: 1.05;
+  opacity: 0;
+  filter: blur(5px);
+  transform: skewX(-24deg) rotate(7deg) translateX(-18%);
+  transition: opacity 0.2s;
+}
+.footer-moon span {
+  background: rgb(150 178 255 / 0.3);
+}
+.site-footer.is-dark .footer-moon {
+  opacity: 1;
+  transform: skewX(-24deg) rotate(7deg);
+  transition:
+    opacity 2.2s 0.5s,
+    transform 7s 0.5s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.footer-word {
+  /* Room for the cord and its label above the last letter. */
+  margin-top: max(0px, calc(clamp(2.5rem, 5vw, 5.5rem) + 4.4rem - var(--gap)));
+  font-family: var(--dough-type);
+  font-size: clamp(4rem, 17vw, 18rem);
+  line-height: 0.8;
+  transition: color 0.35s;
+}
+.site-footer.is-dark .footer-word {
+  color: #dfe7ff;
+}
+.cord {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: calc(var(--side) + 1vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 6rem;
+  cursor: pointer;
+  font-weight: 600;
+  transform-origin: 50% 0;
+}
+.cord-line {
+  position: relative;
+  width: 3px;
+  height: clamp(2.5rem, 5vw, 5.5rem);
+  background: currentColor;
+}
+.cord-line::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 0.55rem solid #c9791f;
+  border-radius: 50%;
+  translate: -50% 0;
+  box-shadow: inset 0 0 0 1px rgb(107 62 0 / 0.35);
+}
+.cord-label {
+  margin-top: 2.2rem;
+  padding: 0.35rem 0.5rem;
+}
+.cord:hover .cord-label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+.cord:active .cord-line {
+  height: calc(clamp(2.5rem, 5vw, 5.5rem) + 0.9rem);
+}
+.site-footer.is-dark .cord {
+  color: #fff;
+}
+.site-footer.is-dark .cord:focus-visible {
+  outline-color: #fff;
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.5rem 4rem;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  color: var(--berry);
+  background: #fff;
+  transition: background-color 0.35s;
+}
+.site-footer.is-dark .footer-row {
+  background: #c5d0f5;
+}
+.footer-row > p {
+  max-width: 40rem;
+}
+.footer-row > p a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.footer-row ul {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 0 2rem;
+  font-weight: 600;
+}
+.footer-row li a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (max-width: 47.99rem) {
+  .site-header nav {
+    display: none;
+  }
+  .site-header {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+  }
+}

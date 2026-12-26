@@ -1,0 +1,429 @@
+.counter {
+  /* What falls onto the counter comes in larger than the screen is wide. */
+  overflow-x: clip;
+  /* One centimetre of pastry. */
+  --cm: 1.28vw;
+  padding: var(--gap) var(--side);
+  background: var(--butter);
+}
+.counter-head {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 27rem);
+  align-items: end;
+  gap: 1rem 3rem;
+  margin-bottom: clamp(2.5rem, 5vw, 5rem);
+}
+.counter-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(21rem, 33vw, 38rem);
+  gap: clamp(2rem, 5vw, 6rem);
+  align-items: start;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2.5rem, 5vw, 5.5rem) clamp(1.5rem, 3vw, 4rem);
+}
+.pastry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.pastry .btn {
+  margin-top: auto;
+}
+.pastry p {
+  max-width: 21rem;
+  margin: 0.35rem 0 1rem;
+}
+.pastry-plate {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--cm) * 15);
+  margin-bottom: 1.25rem;
+}
+.pastry-plate img {
+  width: calc(var(--cm) * var(--w));
+  max-width: 100%;
+  height: auto;
+  cursor: grab;
+  user-select: none;
+  filter: drop-shadow(0.35rem 0.5rem 0.35rem rgb(107 62 0 / 0.38));
+}
+.pastry-plate img.is-held {
+  position: relative;
+  z-index: 20;
+  cursor: grabbing;
+}
+.pastry-count {
+  white-space: pre;
+}
+/* The last one is long and lies on its side, with its words next to it. */
+.pastry:last-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template: "plate name" auto "plate about" auto "plate add" 1fr / calc(var(--cm) * 22) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 3vw, 4rem);
+}
+.pastry:last-child .pastry-plate {
+  grid-area: plate;
+  align-items: center;
+  min-height: calc(var(--cm) * 9);
+  margin: 0;
+}
+.pastry:last-child .btn {
+  justify-self: start;
+  align-self: start;
+  margin-top: 0;
+}
+
+.box-side {
+  position: sticky;
+  top: 1.5rem;
+  padding-top: 5.5rem;
+}
+.box {
+  position: relative;
+  perspective: 70rem;
+}
+.box-tray {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  aspect-ratio: 3 / 2;
+  padding: 0.9rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #dfe6f7,
+    0 1.4rem 2.2rem -0.7rem rgb(107 62 0 / 0.45);
+}
+.box-place {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background: repeating-linear-gradient(90deg, #f6f9ff 0 0.75rem, #d5e2ff 0 1.5rem);
+  box-shadow:
+    inset 0 0.6rem 0.8rem -0.3rem rgb(27 31 91 / 0.3),
+    inset 0.35rem 0 0.7rem -0.3rem rgb(27 31 91 / 0.22),
+    inset 0 0 0 1px #fff;
+  transition: background-color 0.2s;
+}
+.box.is-over .box-place:not(:has(img)) {
+  background: #ffeeb5;
+}
+.box-place button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.box-place img {
+  position: relative;
+  z-index: 3;
+  width: calc(100% * var(--w) / 16.2);
+  height: auto;
+  filter: drop-shadow(0.2rem 0.35rem 0.25rem rgb(27 31 91 / 0.4));
+}
+.box-place button:hover img {
+  filter: drop-shadow(0.2rem 0.35rem 0.25rem rgb(27 31 91 / 0.4)) brightness(1.12);
+}
+
+.box-lid {
+  position: absolute;
+  z-index: 6;
+  inset: -0.3rem -0.3rem -0.4rem;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-109deg);
+  pointer-events: none;
+  transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+.box.is-closed .box-lid {
+  transform: none;
+  pointer-events: auto;
+}
+.box-lid-in,
+.box-lid-out {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.6rem;
+  backface-visibility: hidden;
+}
+.box-lid-in {
+  background: linear-gradient(#e3eaf9, #f9fbff);
+  transform: rotateX(180deg);
+}
+.box-lid-out {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(90deg, #f6f9ff 0 2.2rem, #a9c6ff 0 4.4rem);
+  box-shadow: inset 0 0 0 1px rgb(27 31 91 / 0.12);
+  /* Gone while the lid is up, for browsers that do not hide the far side of
+     things. It changes at the moment the lid is seen edge-on. */
+  visibility: hidden;
+  transition: visibility 0s 0.46s;
+}
+.box.is-closed .box-lid-out {
+  visibility: visible;
+  transition-delay: 0.19s;
+}
+.box-label {
+  width: min(76%, 20rem);
+  padding: 1rem 1.25rem 1.15rem;
+  border-radius: 0.4rem;
+  background: #fff;
+  box-shadow: 0 0.1rem 0.35rem rgb(27 31 91 / 0.25);
+  text-align: center;
+}
+.box-brand {
+  font-family: var(--dough-type);
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--jam);
+}
+.box-label label {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 1rem;
+}
+.box-label input {
+  width: 100%;
+  min-height: 2.75rem;
+  border-bottom: 2px solid var(--berry);
+  background: none;
+  text-align: center;
+  font-size: max(1.35rem, 16px);
+  font-weight: 700;
+}
+.box-label input:disabled {
+  opacity: 1;
+  border-color: transparent;
+}
+.box-label input[aria-invalid="true"] {
+  border-color: var(--jam);
+}
+.box-label input::placeholder {
+  color: #6a6e9c;
+  font-weight: 500;
+}
+
+.box-foot,
+.box-form {
+  margin-top: 1.5rem;
+}
+.box-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.box-foot p {
+  flex: 1 1 12rem;
+  font-weight: 500;
+}
+.box-form {
+  display: grid;
+  gap: 1rem;
+}
+.box-form .btn {
+  justify-self: start;
+}
+.box-form .fields {
+  grid-template-columns: minmax(0, 1fr) 7.5rem;
+}
+
+.tray-bar,
+.for-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+  .for-touch {
+    display: inline;
+  }
+}
+
+@media (max-width: 61.99rem) {
+  .counter {
+    --cm: 1.9vw;
+  }
+  .counter-head {
+    grid-template-columns: 1fr;
+  }
+  .counter-body {
+    grid-template-columns: 1fr;
+  }
+  .box-side {
+    position: static;
+    width: 100%;
+    max-width: 38rem;
+    margin-inline: auto;
+    scroll-margin-top: 1rem;
+  }
+  .tray-bar {
+    position: fixed;
+    z-index: 10;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem var(--side) calc(0.6rem + env(safe-area-inset-bottom));
+    background: #fff;
+    box-shadow: 0 -0.3rem 1.2rem rgb(107 62 0 / 0.25);
+    visibility: hidden;
+    transform: translateY(110%);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s 0.35s;
+  }
+  .tray-bar.is-in {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .tray-bar ul {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 2.75rem));
+    gap: 0.25rem;
+  }
+  .tray-bar li {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 0.35rem;
+    background: #e3ecff;
+  }
+  .tray-bar img {
+    position: relative;
+    width: 92%;
+    height: auto;
+  }
+  .tray-bar .btn {
+    flex-shrink: 0;
+    min-height: 2.75rem;
+    padding-inline: 1.1rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .counter {
+    --cm: 2.75vw;
+  }
+  .shelf {
+    gap: 2.75rem 1.25rem;
+  }
+  .pastry-plate {
+    min-height: calc(var(--cm) * 14.5);
+  }
+  .pastry:last-child {
+    grid-template: "plate" auto "name" auto "about" auto "add" auto / 1fr;
+  }
+  .pastry:last-child .pastry-plate {
+    margin-bottom: 1rem;
+  }
+  .pastry .h3 {
+    font-size: 1.3rem;
+  }
+  .pastry p {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .box-form .fields {
+    grid-template-columns: 1fr;
+  }
+  .box-side {
+    padding-top: 4rem;
+  }
+}
+
+/*
+ * Seen from above, something that falls is big first and small when it lands,
+ * and its shadow comes in from the side to meet it.
+ */
+.pastry-plate {
+  position: relative;
+}
+.pastry:nth-child(even) {
+  --n: 1;
+}
+[data-film="on"] .pastry-plate::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--cm) * 9);
+  max-width: 80%;
+  aspect-ratio: 1.3;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(107 62 0 / 0.5), transparent);
+  opacity: 0;
+}
+[data-film="on"] .pastry:not([data-on]) img,
+[data-film="on"] .pastry:not([data-on]) > :not(.pastry-plate) {
+  opacity: 0;
+}
+[data-film="on"] .pastry[data-on] img {
+  animation: land 1.15s calc(var(--n, 0) * 150ms) backwards;
+}
+[data-film="on"] .pastry[data-on] .pastry-plate::before {
+  animation: land-shade 1.15s calc(var(--n, 0) * 150ms) backwards;
+}
+[data-film="on"] .pastry[data-on] > :not(.pastry-plate) {
+  animation: land-words 0.6s calc(var(--n, 0) * 150ms + 0.55s) backwards;
+}
+@keyframes land {
+  0% {
+    opacity: 0;
+    transform: translate(-9vw, -26vh) scale(2.5) rotate(-38deg);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.85, 0.5);
+  }
+  14% {
+    opacity: 1;
+  }
+  52% {
+    transform: scale(0.95, 0.9);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  72% {
+    transform: scale(1.05, 1.06) rotate(2.5deg);
+    animation-timing-function: ease-in-out;
+  }
+  88% {
+    transform: scale(0.99) rotate(-0.8deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes land-shade {
+  0% {
+    opacity: 0;
+    transform: translate(7vw, 11vh) scale(1.7);
+    animation-timing-function: cubic-bezier(0.5, 0.05, 0.85, 0.5);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(0.6rem, 0.6rem) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes land-words {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}

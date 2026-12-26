@@ -1,0 +1,222 @@
+.sleep {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+.sleep-inner {
+  position: relative;
+  display: grid;
+  grid-template: "head head" auto "number note" 1fr "slide slide" auto / 1.25fr 1fr;
+  gap: 1rem clamp(2rem, 6vw, 7rem);
+  align-items: center;
+  min-height: max(100svh, 38rem);
+  padding: clamp(3.5rem, 8vw, 7rem) var(--side) clamp(2.5rem, 6vh, 4.5rem);
+  transition: color 0.35s;
+}
+.sleep.is-day {
+  color: var(--berry);
+}
+.sleep .h2 {
+  grid-area: head;
+}
+.sleep-number {
+  grid-area: number;
+  font-family: var(--dough-type);
+  /* It nearly doubles while it sleeps. */
+  --full: min(35vw, 62svh);
+  display: grid;
+  place-items: center;
+  height: calc(var(--full) * 0.95);
+  font-size: calc(var(--full) * (0.6 + 0.4 * var(--at)));
+  line-height: 0.95;
+  text-align: center;
+  letter-spacing: 0.03em;
+  color: #f4e3c4;
+}
+.sleep.is-dough .sleep-number {
+  color: transparent;
+}
+/* With the film on it is the camera that makes it grow. */
+[data-film="on"] .sleep-number {
+  font-size: var(--full);
+}
+.sleep-note {
+  grid-area: note;
+  max-width: 27rem;
+  min-height: 15.5rem;
+}
+.sleep-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.sleep-clock span {
+  font-size: 1.125rem;
+}
+.sleep-note .h3 {
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+}
+.sleep-slide {
+  grid-area: slide;
+}
+.sleep-slide input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3.5rem;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.sleep-slide input::-webkit-slider-runnable-track {
+  height: 1.25rem;
+  border: 3px solid currentColor;
+  border-radius: 999px;
+  background: linear-gradient(currentColor 0 0) 0 / calc(var(--at) * 100%) 100% no-repeat;
+}
+.sleep-slide input::-moz-range-track {
+  height: 1.25rem;
+  border: 3px solid currentColor;
+  border-radius: 999px;
+  background: linear-gradient(currentColor 0 0) 0 / calc(var(--at) * 100%) 100% no-repeat;
+}
+.sleep-slide input::-webkit-slider-thumb {
+  appearance: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-top: -1.18rem;
+  border: 3px solid var(--berry);
+  border-radius: 50%;
+  background: var(--butter);
+}
+.sleep-slide input::-moz-range-thumb {
+  width: 3rem;
+  height: 3rem;
+  border: 3px solid var(--berry);
+  border-radius: 50%;
+  background: var(--butter);
+}
+.sleep-slide input:focus-visible {
+  outline: none;
+}
+.sleep-slide input:focus-visible::-webkit-slider-thumb {
+  outline: 4px solid currentColor;
+  outline-offset: 3px;
+}
+.sleep-slide input:focus-visible::-moz-range-thumb {
+  outline: 4px solid currentColor;
+  outline-offset: 3px;
+}
+.sleep-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+.sleep-ends span:last-child {
+  text-align: right;
+}
+
+@media (max-width: 64rem) and (orientation: portrait) {
+  .sleep-inner {
+    grid-template: "head" auto "number" 1fr "note" auto "slide" auto / 1fr;
+    min-height: 100svh;
+  }
+  .sleep-number {
+    --full: min(64vw, 40svh);
+  }
+  .sleep-note {
+    min-height: 17rem;
+  }
+}
+
+/* On its side a phone still shows the number, the note and the slider at once. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .sleep-inner {
+    min-height: max(100svh, 21rem);
+    padding-block: 1.25rem;
+    gap: 0.25rem 2rem;
+  }
+  .sleep .h2 {
+    font-size: 1.9rem;
+  }
+  .sleep-number {
+    --full: 48svh;
+  }
+  .sleep-note {
+    min-height: 10rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .sleep-note .h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.35rem;
+  }
+  .sleep-clock {
+    margin-bottom: 0.4rem;
+    font-size: 1.5rem;
+  }
+  .sleep-ends {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+}
+
+/* A short phone too: tighter, but the number never leaves the picture. */
+@media (max-width: 40rem) and (max-height: 42rem) and (orientation: portrait) {
+  .sleep-inner {
+    gap: 0.5rem;
+    padding-block: 1.75rem 1rem;
+  }
+  .sleep .h2 {
+    font-size: 1.9rem;
+  }
+  .sleep-number {
+    --full: 26svh;
+  }
+  .sleep-note {
+    min-height: 11.5rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .sleep-clock {
+    margin-bottom: 0.4rem;
+    font-size: 1.6rem;
+  }
+  .sleep-note .h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.4rem;
+  }
+  .sleep-slide input {
+    height: 3.25rem;
+  }
+  .sleep-ends {
+    margin-top: 0;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+}
+/* And a low laptop window. */
+@media (min-height: 30.01rem) and (max-height: 46rem) and (orientation: landscape) {
+  .sleep-inner {
+    min-height: max(100svh, 31rem);
+    padding-block: clamp(1.75rem, 7svh, 3.5rem) 1.5rem;
+  }
+  .sleep .h2 {
+    font-size: min(6.4vw, 10svh);
+  }
+  .sleep-number {
+    --full: min(35vw, 48svh);
+  }
+  .sleep-note {
+    min-height: 13rem;
+  }
+}

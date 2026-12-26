@@ -1,0 +1,232 @@
+.say {
+  background: var(--jam);
+  color: #fff;
+}
+.say-head {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 27rem);
+  align-items: end;
+  gap: 1rem 3rem;
+  position: relative;
+  z-index: 1;
+  padding: var(--gap) var(--side) 0;
+}
+.say-board {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  height: clamp(14rem, min(36vw, 50svh), 46rem);
+  margin-inline: calc(var(--side) * -1);
+  overflow: hidden;
+  background: var(--jam);
+}
+.say-word {
+  font-family: var(--dough-type);
+  font-size: 18vw;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  white-space: pre;
+  color: #e0a04a;
+}
+.say-board.is-dough .say-word {
+  color: transparent;
+}
+.say-desk {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0 clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  padding: 0 var(--side) var(--gap);
+}
+.say-work {
+  display: contents;
+}
+.say-tools {
+  display: grid;
+  gap: 1.5rem;
+}
+.say .field input.say-input {
+  min-height: 4.25rem;
+  border-color: #fff;
+  font-family: var(--dough-type);
+  font-size: 1.9rem;
+}
+.say-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.1rem;
+  margin-top: 0.35rem;
+}
+.say-ideas button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.say-ideas button:hover {
+  text-decoration-thickness: 3px;
+}
+.oven {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3rem;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.oven::-webkit-slider-runnable-track {
+  height: 1.25rem;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3d59b, #d98a35 45%, #8a3d10 75%, #3d1507);
+}
+.oven::-moz-range-track {
+  height: 1.25rem;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f3d59b, #d98a35 45%, #8a3d10 75%, #3d1507);
+}
+.oven::-webkit-slider-thumb {
+  appearance: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -0.94rem;
+  border: 3px solid var(--berry);
+  border-radius: 50%;
+  background: var(--butter);
+}
+.oven::-moz-range-thumb {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid var(--berry);
+  border-radius: 50%;
+  background: var(--butter);
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.tops {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.field .top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid #fff;
+  border-radius: 0.9rem;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+.top input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.top:hover {
+  background: var(--jam-deep);
+}
+.top:has(:checked) {
+  background: #fff;
+  color: var(--berry);
+}
+.top:has(:focus-visible) {
+  outline: 3px solid var(--butter);
+  outline-offset: 3px;
+}
+.say :focus-visible {
+  outline-color: var(--butter);
+}
+.oven:focus-visible {
+  outline: none;
+}
+.oven:focus-visible::-webkit-slider-thumb {
+  outline: 4px solid var(--butter);
+  outline-offset: 3px;
+}
+.oven:focus-visible::-moz-range-thumb {
+  outline: 4px solid var(--butter);
+  outline-offset: 3px;
+}
+
+.ask {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 2.5vw, 2.25rem);
+  border-radius: 1.25rem;
+  background: var(--butter);
+  color: var(--berry);
+}
+.ask .btn {
+  justify-self: start;
+}
+.ask :focus-visible {
+  outline-color: var(--berry);
+}
+
+@media (max-width: 61.99rem) {
+  .say-head,
+  .say-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .say-desk {
+    row-gap: 2.5rem;
+  }
+  .say-work {
+    display: block;
+  }
+}
+/* On an upright phone the word stays in sight while you change it. */
+@media (max-width: 61.99rem) and (min-height: 36rem) {
+  .say-board {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    height: clamp(12rem, 32svh, 24rem);
+  }
+}
+@media (max-width: 40rem) {
+  .tops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On its side: the dough on the left, what you can do to it on the right. */
+@media (max-height: 36rem) and (max-width: 61.99rem) and (orientation: landscape) {
+  .say-work {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .say-board {
+    position: sticky;
+    top: 0;
+    grid-column: auto;
+    height: 100svh;
+    margin-right: 0;
+  }
+  .say-tools {
+    padding-block: 1.5rem;
+  }
+  .tops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

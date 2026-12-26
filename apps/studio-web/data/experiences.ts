@@ -4,6 +4,8 @@ const aureviaUrl = process.env.NEXT_PUBLIC_AUREVIA_WEB_URL ?? "http://localhost:
 // Ember & Oak is served as a zone of THIS site (see next.config.ts rewrite),
 // so the demo link is an in-domain path, not an external URL.
 const emberUrl = "/experiences/restaurant/ember";
+// Overslept is a zone of this site too.
+const oversleptUrl = "/experiences/bakery/overslept";
 
 export const experiences: Experience[] = [
   {
@@ -12,13 +14,15 @@ export const experiences: Experience[] = [
     name: "Bakery & Patisserie",
     shortName: "Bakery",
     description: "Product showcases, menus, custom orders and a warm brand experience.",
-    teaser: "Product cards that stop the scroll — plus a custom-order flow.",
+    teaser: "Live now — wake the dough, fill a box and bake your own word.",
     accent: "#e0a35c",
     image: "/images/industries/bakery.webp",
     imageAlt: "Fresh croissants and pastries arranged on a dark bakery counter.",
     icon: "/icons/bakery.svg",
     href: "/experiences/bakery",
-    status: "coming-soon",
+    status: "live",
+    demoName: "Overslept",
+    demoUrl: oversleptUrl,
   },
   {
     slug: "restaurant",

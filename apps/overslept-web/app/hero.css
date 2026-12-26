@@ -1,0 +1,171 @@
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 35rem;
+  overflow: hidden;
+  background: var(--sheet);
+  user-select: none;
+  --word: min(18.4vw, 31svh);
+  --mid: 31%;
+  /* Where the blanket lies, measured from the middle of the word. */
+  --tuck: 0.223;
+}
+
+.hero-word {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--mid);
+  translate: 0 -50%;
+  text-align: center;
+  font-family: var(--dough-type);
+  font-size: var(--word);
+  line-height: 0.86;
+  letter-spacing: 0.032em;
+  color: #f4e3c4;
+  text-shadow: 0 0.03em 0 #d9b98a;
+  transition: color 0.6s;
+}
+.hero.is-awake .hero-word {
+  color: #c9792c;
+  text-shadow: 0 0.03em 0 #8a4413;
+}
+
+/* Only seen until the real blanket is drawn, or when it cannot be. */
+.hero-blanket {
+  position: absolute;
+  inset: calc(var(--mid) + var(--word) * var(--tuck)) 0 0;
+  border-top: clamp(52px, 5vw, 124px) solid var(--butter);
+  background: repeating-linear-gradient(90deg, #f6f9ff 0 var(--stripe), var(--sky) 0 calc(var(--stripe) * 2));
+  transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hero.is-awake .hero-blanket {
+  translate: 0 18%;
+}
+
+/* The opening shot starts in the dark, and the words wait for it to end. */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #0b0e33;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s;
+}
+[data-film="on"] .hero[data-scene="dark"]::after {
+  opacity: 1;
+}
+[data-film="on"] .hero-copy > * > *,
+[data-film="on"] .hero-actions {
+  transition:
+    opacity 0.7s,
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-film="on"] .hero-copy > * > :nth-child(2) {
+  transition-delay: 0.1s;
+}
+[data-film="on"] .hero-actions {
+  transition-delay: 0.2s;
+}
+[data-film="on"] .hero:not([data-scene="open"]) .hero-copy > * > *,
+[data-film="on"] .hero:not([data-scene="open"]) .hero-actions {
+  opacity: 0;
+  translate: 0 1.6rem;
+}
+[data-film="on"] .hero-copy {
+  opacity: calc(1 - var(--away, 0));
+  transform: translateY(calc(var(--away, 0) * -5rem));
+}
+.site-header {
+  transition: opacity 0.7s 0.25s;
+}
+[data-film="on"]:not([data-open]) .site-header {
+  opacity: 0;
+}
+.hero[data-away] .hero-copy,
+.hero[data-away] .hero-copy .btn {
+  pointer-events: none;
+}
+
+.hero-grip {
+  display: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6rem;
+  cursor: grab;
+  touch-action: none;
+}
+.is-dough .hero-grip {
+  display: block;
+}
+.hero-grip:active {
+  cursor: grabbing;
+}
+
+.hero-copy {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  padding: 0 var(--side) clamp(1.25rem, 5svh, 3.5rem);
+  pointer-events: none;
+}
+.hero-copy .btn {
+  pointer-events: auto;
+}
+.hero-line {
+  max-width: 14em;
+  font-family: var(--dough-type);
+  font-size: clamp(1.9rem, min(4.3vw, 7.6svh), 4.25rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+.hero-note {
+  max-width: 31rem;
+  margin-top: 0.75rem;
+  font-weight: 500;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 0.75rem;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hero {
+    --word: min(37vw, 20svh);
+    --mid: 30%;
+    --tuck: 0.65;
+  }
+  .hero-word span {
+    display: block;
+  }
+  .hero-copy {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Little phones, and any phone on its side: the word, the line and the button. */
+@media (max-height: 40rem) and (max-aspect-ratio: 1/1), (max-height: 30rem) {
+  .hero-note {
+    display: none;
+  }
+}
+@media (max-height: 30rem) {
+  .hero {
+    --mid: 34%;
+    min-height: 20rem;
+  }
+  .hero-copy {
+    align-items: center;
+    padding-bottom: 1rem;
+  }
+  .hero-line {
+    font-size: 1.5rem;
+  }
+}
