@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent as ReactTouchEvent } from "react";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -61,8 +61,21 @@ function ChapterTabs({
   interactive: boolean;
   onNav: (i: number) => void;
 }) {
+  const bar = useRef<HTMLElement>(null);
+
+  // On phones the tabs are a strip wider than the screen: keep the open one in view.
+  useEffect(() => {
+    const strip = bar.current;
+    const tab = strip?.querySelector<HTMLElement>(".is-active");
+    if (!strip || !tab || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollTo({
+      left: tab.offsetLeft - strip.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  }, [activeId]);
+
   return (
-    <nav className="book-tabs" aria-label="Menu chapters">
+    <nav className="book-tabs" aria-label="Menu chapters" ref={bar}>
       {COURSES.map((c, i) => {
         const Icon = COURSE_ICON[c.id] ?? Flame;
         const active = c.id === activeId;
@@ -290,6 +303,34 @@ export function MenuBook() {
   const next = useCallback(() => go(heading() + 1), [go]);
   const prev = useCallback(() => go(heading() - 1), [go]);
 
+  // The arrows under a folded book are at the end of the page, so the next one
+  // is shown from its top.
+  const turnFromArrow = (turn: () => void) => {
+    turn();
+    const frame = frameRef.current;
+    if (wideRef.current || !frame || frame.getBoundingClientRect().top > 60) return;
+    frame.scrollIntoView({ block: "start", behavior: reduceRef.current ? "auto" : "smooth" });
+  };
+
+  // A thumb across the page turns it. A touch that starts at the very edge of
+  // the screen is the phone's own "go back".
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: ReactTouchEvent) => {
+    const t = e.touches[0]!;
+    const edge = t.clientX < 24 || t.clientX > window.innerWidth - 24;
+    swipeRef.current = e.touches.length === 1 && !edge ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: ReactTouchEvent) => {
+    const from = swipeRef.current;
+    const t = e.changedTouches[0];
+    swipeRef.current = null;
+    if (!from || !t) return;
+    const dx = t.clientX - from.x;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < 1.5 * Math.abs(t.clientY - from.y)) return;
+    if (dx < 0) next();
+    else prev();
+  };
+
   const current = COURSES[index]!;
   const itemCount = current.items.length;
   const lbPrev = useCallback(() => setActiveItem((i) => (i - 1 + itemCount) % itemCount), [itemCount]);
@@ -297,9 +338,12 @@ export function MenuBook() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (zoom && e.key === "Escape") return setZoom(false);
+      // A TV remote moves the highlight with these same keys, so there only the
+      // buttons turn the page.
+      if (document.documentElement.classList.contains("tv")) return;
       if (zoom) {
-        if (e.key === "Escape") setZoom(false);
-        else if (e.key === "ArrowRight") lbNext();
+        if (e.key === "ArrowRight") lbNext();
         else if (e.key === "ArrowLeft") lbPrev();
         return;
       }
@@ -460,7 +504,13 @@ export function MenuBook() {
               <span className="book-stack book-stack--l" aria-hidden="true" />
               <span className="book-stack book-stack--r" aria-hidden="true" />
 
-              <div className="book" aria-live="polite">
+              <div
+                className="book"
+                aria-live="polite"
+                onTouchStart={onTouchStart}
+                onTouchEnd={onTouchEnd}
+                onTouchCancel={() => (swipeRef.current = null)}
+              >
                 {/* base spread */}
                 <div className="book-leaf book-leaf--base" ref={staticRef}>
                   <div className="book-page book-page--left">
@@ -535,22 +585,26 @@ export function MenuBook() {
           <ChapterTabs activeId={COURSES[target]!.id} interactive onNav={go} />
 
           <div className="book-nav">
+            {/* keeps the floating reserve button off these while they are on screen */}
+            <span className="book-nav-quiet" data-quiet-cta aria-hidden="true" />
             <button
               type="button"
               className="book-arrow"
-              onClick={prev}
+              onClick={() => turnFromArrow(prev)}
               disabled={target === 0}
-              aria-label="Previous course"
+              aria-label={`Previous course${target > 0 ? `: ${COURSES[target - 1]!.label}` : ""}`}
             >
               <ArrowLeft size={19} aria-hidden />
+              <span className="book-arrow-label">{COURSES[target - 1]?.label}</span>
             </button>
             <button
               type="button"
               className="book-arrow"
-              onClick={next}
+              onClick={() => turnFromArrow(next)}
               disabled={target === TOTAL - 1}
-              aria-label="Next course"
+              aria-label={`Next course${target < TOTAL - 1 ? `: ${COURSES[target + 1]!.label}` : ""}`}
             >
+              <span className="book-arrow-label">{COURSES[target + 1]?.label}</span>
               <ArrowRight size={19} aria-hidden />
             </button>
           </div>

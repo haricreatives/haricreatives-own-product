@@ -5,12 +5,12 @@ import { mapUrl, photoUrl, stations } from "@/data/who";
 import { Lamp, type Frame } from "./light";
 
 const LAST = stations.length - 1;
-/** Kept clear of notes at the top of the stage, in pixels. */
+/** Kept clear of notes at the top of the stage, in pixels at the normal text size. */
 const HEADER = 92;
 const DAY_START = stations[1]!.minutes;
 const DAY_LENGTH = stations[LAST]!.minutes - DAY_START;
-/** Photo above, words below. The same condition is in who.css. */
-const stacked = (w: number, h: number) => w < 820 || w <= h;
+/** Photo above, words below. The same condition is in who.css. A phone on its side is too short for it. */
+const stacked = (w: number, h: number) => w <= h || (w < 820 && h >= 500);
 const onRail = (minutes: number) => (minutes - DAY_START) / DAY_LENGTH;
 
 const clock = (minutes: number) => {
@@ -116,6 +116,7 @@ export function HandsStage() {
     let top = 0;
     let total = 0;
     let railWidth = 0;
+    let header = HEADER;
     let scale = 1;
     let spans: { top: number; height: number }[] = [];
     let layouts: Layout[] = [];
@@ -128,6 +129,10 @@ export function HandsStage() {
       spans = steps.map((s) => ({ top: s.offsetTop, height: s.offsetHeight }));
       layouts = stations.map((_, i) => layOut(i, width, height));
       railWidth = mark.parentElement!.clientWidth;
+      // Text is larger on a TV, and everything measured in text grows with it.
+      const unit = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+      header = HEADER * unit;
+      const dock = box.querySelector<HTMLElement>(".hands-dock")!.offsetTop - 8;
       const ratio = Math.min(window.devicePixelRatio || 1, width < 820 ? 2 : 1.5) * scale;
       lamp.resize(Math.round(width * ratio), Math.round(height * ratio));
       notes.forEach((list, i) => {
@@ -148,12 +153,13 @@ export function HandsStage() {
           const nx = frame.x + fx * frame.w;
           const ny = frame.y + fy * frame.h;
           const { w, h } = boxes[n]!;
-          const lead = width < 820 ? 37 : 60;
+          const lead = (width < 820 ? 37 : 60) * unit;
           // On the side it asks for if there is room, else on the other, else not at all.
           const fits = (side: "left" | "right") => {
             const x0 = side === "left" ? nx - lead - w : nx;
             const x1 = side === "left" ? nx : nx + lead + w;
-            const onStage = x0 > 12 && x1 < width - 12 && ny - h / 2 > HEADER && ny + h / 2 < frame.y + frame.h * 0.92;
+            const floor = Math.min(frame.y + frame.h * 0.92, dock);
+            const onStage = x0 > 12 && x1 < width - 12 && ny - h / 2 > header && ny + h / 2 < floor;
             const clear =
               x0 > words.left + copy.offsetWidth + 16 ||
               ny + h / 2 < words.top - 12 ||
@@ -262,7 +268,7 @@ export function HandsStage() {
       });
 
       const past = window.scrollY - top;
-      const under = past > -HEADER && past < total - HEADER;
+      const under = past > -header && past < total - header;
       if (under !== covered) {
         covered = under;
         root.toggleAttribute("data-covered", covered);
@@ -271,7 +277,7 @@ export function HandsStage() {
       // ---------- Where the lamp goes ----------
       const path = station.path ?? station.notes.map((n) => n.at);
       const stops = path.map((p) => inFrame(p, layout)).filter(
-        ([a, b]) => a > 0.04 && a < 0.98 && b * layout.frame.h > HEADER && b < 0.95,
+        ([a, b]) => a > 0.04 && a < 0.98 && b * layout.frame.h > header && b < 0.95,
       );
       const beat = (now - idleFrom) / 3600;
       const from = stops[Math.floor(beat) % stops.length] ?? [0.5, 0.4];

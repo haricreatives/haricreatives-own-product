@@ -41,6 +41,21 @@
   --pal-ease: 0.6s ease;
 }
 
+/* A TV is watched from across the room, but its browser reports the same size
+   as a desk monitor. The script in layout.tsx marks it, and all type grows with
+   the height of the screen. A streaming stick reports a small page and enlarges
+   it itself, so there the text is already big enough and stays as it is. */
+html.tv {
+  font-size: max(100%, 2.1vh);
+}
+
+/* 4K with no scaling: the proportions of a 1080p screen, not tiny text. */
+@media (min-width: 3000px) and (min-height: 1500px) {
+  html:not(.tv) {
+    font-size: max(100%, 1.48vh);
+  }
+}
+
 /* ---- Palettes --------------------------------------------- */
 /* Char — warm espresso-black lit by ember. The opening + closing world.
    (Class is still named .pal-grove so the palette observer map is unchanged.) */
@@ -255,7 +270,7 @@ img {
   margin: 0 0 1.1rem;
   color: var(--accent-2);
   font-family: var(--font-body);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -352,9 +367,9 @@ img {
 
 .wordmark-sub {
   margin-top: 0.25rem;
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-dim);
 }
@@ -440,10 +455,20 @@ img {
   transform: translateY(-3.5px) rotate(-45deg);
 }
 
+/* Open, the bar and the list read as one sheet over the page. */
+.site-header:has(.mobile-menu) {
+  background: rgb(var(--bg-rgb) / 0.96);
+}
+
 .mobile-menu {
   display: none;
   flex-direction: column;
   gap: 0.25rem;
+  /* never taller than what is left under the bar; a long list scrolls */
+  max-height: calc(100vh - 4.75rem);
+  max-height: calc(100dvh - 4.75rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.5rem var(--gutter) 1.5rem;
   background: rgb(var(--bg-rgb) / 0.96);
   backdrop-filter: blur(14px);
@@ -473,7 +498,9 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding-bottom: clamp(3rem, 7vw, 6rem);
+  /* the top keeps the words out from under the fixed header: on a short screen
+     the hero grows instead */
+  padding-block: 6rem clamp(3rem, 7vw, 6rem);
   overflow: hidden;
 }
 
@@ -546,8 +573,8 @@ img {
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.64rem;
-  letter-spacing: 0.26em;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -822,9 +849,9 @@ img {
   display: block;
   margin-top: 0.7rem;
   overflow: hidden;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -842,7 +869,7 @@ img {
 }
 
 .seq-cta-note {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -912,9 +939,9 @@ img {
   display: block;
   margin-top: 0.25rem;
   overflow: hidden;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1123,7 +1150,7 @@ img {
   height: 2.5rem;
   border-radius: 999px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
@@ -1149,7 +1176,7 @@ img {
   background: rgb(var(--bg-rgb) / 0.9);
   border: 1px solid var(--line-soft);
   color: var(--text);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1287,7 +1314,7 @@ img {
   align-items: center;
   gap: 0.5rem;
   margin-top: 1.75rem;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -1359,9 +1386,26 @@ img {
   margin: 0.4rem 0 1.75rem;
 }
 
+/* Wide but short (a phone on its side, a TV stick): still a list, with each
+   photo beside its words so a dish fits on one screen. */
+@media (orientation: landscape) and (max-height: 619px) {
+  .menu-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .menu-card-media {
+    max-height: 76vh;
+    max-height: 76svh;
+  }
+}
+
 /* Wide + motion: lay the track out horizontally so the gallery scrolls
-   sideways while the section is pinned (see motion.tsx). */
-@media (min-width: 820px) {
+   sideways while the section is pinned. The condition must stay the same as
+   `wide` in motion.tsx: without the pin, the dishes past the edge of the
+   screen could never be reached. */
+@media (min-width: 820px) and (min-height: 620px) {
   html.motion .menu-rail {
     display: flex;
     align-items: center;
@@ -1575,8 +1619,26 @@ img {
   background: rgb(var(--tint-rgb) / 0.04);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  /* iPhones zoom the page into any field with text under 16px */
+  font-size: max(1rem, 16px);
   transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+/* Drawn by us: some browsers paint their own white box behind a menu field,
+   which hides the light text. */
+.field select {
+  appearance: none;
+  padding-right: 2.2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--accent-2) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--accent-2) 50%);
+  background-position:
+    right 1.2rem center,
+    right 0.9rem center;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 .field input::placeholder {
@@ -1650,7 +1712,7 @@ img {
 
 .footer-col h3 {
   font-family: var(--font-body);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1811,7 +1873,7 @@ img {
 }
 
 .intro-sub {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -1850,6 +1912,35 @@ img {
   transform-origin: left center;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   transition: background var(--pal-ease);
+}
+
+/* Fingers need a bigger target than a mouse pointer. */
+@media (pointer: coarse) {
+  .header-nav a {
+    padding-block: 0.75rem;
+  }
+
+  .header-nav a::after {
+    bottom: 0.5rem;
+  }
+
+  .footer-links {
+    gap: 0;
+  }
+
+  .footer-links a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .x-replay {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 /* Persistent reserve button */
@@ -1985,7 +2076,14 @@ img {
 .menu-book-stage {
   position: relative;
   z-index: 2;
-  width: min(1500px, 100%);
+  --mb-max: 1500px;
+  width: min(var(--mb-max), 100%);
+}
+
+@media (min-width: 3000px) and (min-height: 1500px) {
+  .menu-book-stage {
+    --mb-max: 3000px;
+  }
 }
 
 /* perspective container so the whole book can tilt toward the cursor */
@@ -2026,7 +2124,7 @@ img {
     padding-inline: round(clamp(1rem, 3.5vw, 3.5rem), 1px);
   }
   .menu-book-stage {
-    --mb-w: round(down, min(1500px, 100%), 2px);
+    --mb-w: round(down, min(var(--mb-max), 100%), 2px);
     width: var(--mb-w);
     margin-inline: round(down, calc((100% - var(--mb-w)) / 2), 1px) auto;
   }
@@ -2124,6 +2222,9 @@ img {
   /* shared with the turning leaf, which repaints this shading on itself */
   --mb-gutter: clamp(40px, 4vw, 72px);
   --mb-curl: clamp(44px, 5.5vw, 90px);
+  /* a sideways swipe turns the page; without this the browser takes it as "go
+     back" and leaves the menu */
+  touch-action: pan-y pinch-zoom;
   position: relative;
   width: 100%;
   aspect-ratio: 1.6 / 1;
@@ -2453,10 +2554,11 @@ img {
 }
 
 .course-chapter {
+  flex: none;
   font-family: var(--font-body);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--mb-amber);
   padding: 0.22rem 0.55rem;
@@ -2466,9 +2568,9 @@ img {
 
 .course-kicker {
   font-family: var(--font-body);
-  font-size: 0.66rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--mb-gold);
 }
@@ -2631,7 +2733,7 @@ img {
   padding-top: 0.9rem;
   font-family: var(--font-head);
   font-style: italic;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
   color: rgb(185 165 141 / 0.6);
 }
@@ -2692,9 +2794,9 @@ img {
 
 .hero-feature {
   font-family: var(--font-body);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--mb-amber);
   margin-bottom: 0.45rem;
@@ -2711,11 +2813,13 @@ img {
 }
 
 .hero-note {
+  /* stops short of the page counter in the other corner */
+  max-width: 22vw;
   margin-top: 0.4rem;
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--mb-text2);
 }
@@ -2820,6 +2924,12 @@ img {
   cursor: pointer;
   box-shadow: 0 8px 18px rgb(0 0 0 / 0.4);
   transition: border-color 0.3s, background 0.3s, color 0.3s, opacity 0.3s;
+}
+
+/* Named only where the arrows sit under the book (see RESPONSIVE). */
+.book-arrow-label,
+.book-nav-quiet {
+  display: none;
 }
 
 .book-arrow:hover:not(:disabled) {
@@ -3076,9 +3186,9 @@ img {
 
 .mb-lightbox-cap p {
   margin-top: 0.3rem;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--mb-text2);
 }
@@ -3145,8 +3255,9 @@ img {
   }
 }
 
-/* mobile: the book folds down to a single stacked page */
-@media (max-width: 860px) {
+/* narrow or short: the book folds down to a single stacked page. Short means
+   too short for the page turn as well (see menu-book.tsx). */
+@media (max-width: 860px), (max-height: 559px) {
   .menu-book {
     align-items: flex-start;
     padding: 5rem 1rem 3rem;
@@ -3156,6 +3267,8 @@ img {
     display: flex;
     flex-direction: column;
     perspective: none;
+    /* lands below the fixed header */
+    scroll-margin-top: 5rem;
   }
 
   .book-cover {
@@ -3180,9 +3293,44 @@ img {
   .book-gutter,
   .book-curl,
   .book-stack,
-  .book-nav,
   .book-ribbon {
     display: none;
+  }
+
+  /* the arrows move under the book, where the reading ends, and say where they go */
+  .book-nav {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 1rem;
+  }
+
+  .book-nav-quiet {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .book-arrow {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: auto;
+    min-height: 3rem;
+    padding-inline: 1.1rem;
+    font: 600 0.92rem/1 var(--font-body);
+  }
+
+  .book-arrow:disabled {
+    visibility: hidden;
+  }
+
+  .book-arrow-label {
+    display: block;
   }
 
   .book-page--right {
@@ -3252,14 +3400,124 @@ img {
   .cdish-dots {
     display: none;
   }
+  .cdish-price {
+    margin-left: auto;
+  }
 
+  .hero-grad {
+    background: linear-gradient(
+      180deg,
+      rgb(10 6 4 / 0.72) 0%,
+      transparent 34%,
+      transparent 46%,
+      rgb(10 6 4 / 0.9) 100%
+    );
+  }
+
+  /* the counter and the full-screen button take the top of the photo, so the
+     dish name has the bottom to itself */
   .hero-caption {
-    max-width: 80%;
+    max-width: 86%;
+  }
+  .hero-note {
+    max-width: none;
+  }
+  .hero-progress {
+    top: 1.5rem;
+    bottom: auto;
   }
   .hero-view {
     opacity: 1;
-    width: 56px;
-    height: 56px;
+    top: 1.25rem;
+    left: 1.25rem;
+    transform: none;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* short and wide: the words and the photo side by side */
+@media (orientation: landscape) and (max-height: 559px) {
+  .book-leaf {
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .book-page--left {
+    order: 1;
+  }
+
+  .book-page--right {
+    order: 2;
+    aspect-ratio: auto;
+  }
+}
+
+/* ============================================================
+   Short, wide screens: phones on their side, TV sticks
+   ============================================================ */
+@media (orientation: landscape) and (max-height: 559px) {
+  .header-inner {
+    padding-block: 0.6rem;
+  }
+
+  .mobile-menu {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+    max-height: calc(100vh - 4rem);
+    max-height: calc(100dvh - 4rem);
+  }
+
+  .mobile-menu a {
+    padding-block: 0.7rem;
+    font-size: 1.25rem;
+  }
+
+  .mobile-cta {
+    margin-top: 0;
+  }
+
+  .hero,
+  .x-hero {
+    padding-block: 4.75rem 1.75rem;
+  }
+
+  .hero .eyebrow {
+    margin-bottom: 0.6rem;
+  }
+
+  .hero-title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(2.2rem, 5.6vw, 3.4rem);
+  }
+
+  .hero-lede {
+    max-width: 40rem;
+  }
+
+  .hero-actions {
+    margin-top: 1.1rem;
+  }
+
+  .hero-cue {
+    display: none;
+  }
+
+  .sticky-reserve {
+    padding: 0.7rem 1.15rem;
+    font-size: 0.84rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 559px) and (max-width: 760px) {
+  .mobile-menu {
+    display: grid;
+  }
+}
+
+/* The bar already shows the same button, and there is no height to spare. */
+@media (orientation: landscape) and (max-height: 559px) and (min-width: 761px) {
+  .sticky-reserve {
+    display: none;
   }
 }
 

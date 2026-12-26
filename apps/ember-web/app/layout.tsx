@@ -44,6 +44,12 @@ export const metadata: Metadata = {
 // reduced motion the class is never added and all content stays visible.
 const motionGate = `(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('motion');}}catch(e){}})();`;
 
+// Adds the `tv` class before first paint on a television's browser, which has
+// no other tell: it reports the size of a desk monitor. See `html.tv` in
+// globals.css. The names cover Samsung, LG, Sony, Philips, Panasonic and Sharp
+// sets, Fire TV, Google TV, Chromecast and Roku.
+const tvGate = `(function(){if(/smart-?tv|\\btv\\b|tizen|web0s|webos|netcast|hbbtv|googletv|bravia|philipstv|viera|aquos|crkey|roku|\\bAFT[A-Z0-9]+/i.test(navigator.userAgent)&&!/mobile/i.test(navigator.userAgent)){document.documentElement.classList.add('tv');}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -52,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: motionGate }} />
+        <script dangerouslySetInnerHTML={{ __html: motionGate + tvGate }} />
       </head>
       <body>
         <Motion />

@@ -60,7 +60,7 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div className="mobile-menu">
+        <div className="mobile-menu" data-lenis-prevent>
           {nav.map((item) => (
             <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.label}

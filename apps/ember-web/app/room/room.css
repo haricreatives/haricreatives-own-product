@@ -403,7 +403,7 @@
 
 .hall-day small,
 .hall-time small {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--muted);
 }
@@ -617,6 +617,16 @@
 
 /* ---------- Medium: the dock takes two rows ---------- */
 @media (max-width: 1120px) {
+  /* the opening title stands on top of the taller dock, not in it */
+  .hall.is-loading .hall-title,
+  .hall.is-intro .hall-title {
+    transform: translateY(calc(100svh - 24.5rem)) scale(4.1);
+  }
+
+  .hall-loading {
+    bottom: 12.6rem;
+  }
+
   .hall-dock-row {
     flex-wrap: wrap;
     gap: 0.4rem 0.75rem;
